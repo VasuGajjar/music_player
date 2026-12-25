@@ -28,7 +28,8 @@ class _SettingsSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 18,
       children: [
-        _AccountCard(signedIn: state.signedIn, onToggle: cubit.toggleSignIn),
+        if (state.canSignIn)
+          _AccountCard(signedIn: state.signedIn, onToggle: cubit.toggleSignIn),
         Column(
           // 16 in the design, where switches have no touch area around them.
           spacing: 16 - SettingSwitch.touchPadding,
@@ -46,6 +47,7 @@ class _SettingsSheet extends StatelessWidget {
               onChanged: cubit.setWifiOnly,
             ),
             const _StorageRow(),
+            const _AboutRow(),
           ],
         ),
         Text('Music comes from YouTube Music.', style: context.text.bodySmall),
@@ -93,6 +95,41 @@ class _AccountCard extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+class _AboutRow extends StatelessWidget {
+  const _AboutRow();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 16,
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('About Viber', style: context.text.titleSmall),
+            Text(
+              'Free software, not affiliated with YouTube',
+              style: context.text.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      TextButton(
+        onPressed: () => showLicensePage(
+          context: context,
+          applicationName: 'Viber',
+          applicationLegalese:
+              'Free software under the GNU General Public License, version 3. '
+              'You may use, study, share and change it.\n\n'
+              'Source code: github.com/VasuGajjar/music_player\n\n'
+              'Not affiliated with or endorsed by YouTube or Google.',
+        ),
+        child: const Text('Licences'),
+      ),
+    ],
   );
 }
 

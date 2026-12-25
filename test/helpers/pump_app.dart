@@ -39,6 +39,7 @@ Future<Dependencies> pumpApp(
   EdgeInsets insets = EdgeInsets.zero,
   bool offline = false,
   bool signedIn = false,
+  bool canSignIn = true,
   List<Download>? downloads,
   Library? library,
   CatalogRepository catalog = const SampleCatalogRepository(),
@@ -67,7 +68,7 @@ Future<Dependencies> pumpApp(
     catalog: catalog,
     settings: settings,
     session: InMemorySessionRepository(
-      SampleCatalog.session.copyWith(signedIn: signedIn),
+      SampleCatalog.session.copyWith(signedIn: signedIn, canSignIn: canSignIn),
     ),
     library: InMemoryLibraryRepository(library ?? SampleCatalog.library),
     history: history,

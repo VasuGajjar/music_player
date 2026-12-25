@@ -104,9 +104,12 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final offline = context.select(
-      (SettingsCubit cubit) => cubit.state.offline,
-    );
+    final track = context.select((PlayerCubit cubit) => cubit.state.track);
+    final fromPhone =
+        context.select((SettingsCubit cubit) => cubit.state.offline) ||
+        context.select(
+          (DownloadsCubit cubit) => track != null && cubit.state.isSaved(track),
+        );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
@@ -120,7 +123,7 @@ class _TopBar extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              offline
+              fromPhone
                   ? 'Playing from this phone'
                   : 'Playing from YouTube Music',
               textAlign: TextAlign.center,

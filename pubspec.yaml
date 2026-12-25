@@ -1,5 +1,5 @@
 name: music_player
-description: "A new music player"
+description: "Plays YouTube Music without an account"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -73,6 +73,10 @@ flutter:
   assets:
     - assets/covers/
     - assets/icons/
+    # Shown under Settings, Licences.
+    - LICENSE
+    - assets/licenses/
+    - assets/fonts/OFL.txt
 
   # Variable font: FontWeight picks the weight along its `wght` axis.
   fonts:

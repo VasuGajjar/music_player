@@ -1,10 +1,17 @@
 # Viber
 
-A new music player
+A music player for Android. It plays from YouTube Music, without an account and
+without ads, and is free software.
 
-The screens and flows are complete, on made-up data: playback, saving, sign-in
-and sharing are simulated, there is no sound yet, and nothing is kept when the
-app restarts.
+- Browse new releases, moods and playlists, and search for songs
+- Songs only: music videos never show up in a search, and sit below the songs in
+  playlists
+- Plays in the background, with controls on the lock screen
+- Saves songs to the phone, for offline listening
+- Playlists, likes and history stay on the phone
+
+It is not affiliated with YouTube or Google. Using YouTube this way is against
+its terms of service.
 
 ## Structure
 
@@ -17,16 +24,18 @@ are shared.
 lib/
 ├── main.dart
 ├── app.dart                  app-wide cubits, theme, router
+├── licenses.dart             licences to show in settings
 ├── config/dependencies.dart  picks the implementation behind each repository
 ├── routing/                  every address, and the page it opens
 ├── domain/models/            Track, Playlist, Download, ... (plain Dart)
 ├── data/
 │   ├── repositories/         the app's state, and the rules for changing it
-│   └── services/             audio engine, sample catalogue
+│   └── services/             YouTube Music, audio, files, sample catalogue
+├── media_session/            playback as Android shows it: lock screen, headset
 └── ui/
     ├── core/                 theme, formatters, widgets shared by features
     ├── shell/                tabs and mini player
-    └── home/ search/ library/ playlist/ player/ join/ settings/
+    └── home/ search/ mood/ library/ playlist/ player/ join/ settings/
         ├── cubit/            what the screen shows
         └── widgets/          the screen and its parts
 assets/                       covers and icons (SVG), font
@@ -34,32 +43,55 @@ test/                         mirrors lib/
 ```
 
 - Dependencies point one way: widgets → cubits → repositories → services.
-- `domain/` and `data/` don't import Flutter.
+- `domain/` and `data/repositories/` don't import Flutter. A service may, when it
+  wraps a plugin or talks to the Android side.
 - Repositories expose `current` and `changes`. Cubits turn those into state for
   one screen.
 - Colours and text styles come from `ui/core/theme/`, never from a widget.
 
-## Swapping sample data for real services
+## Where the music comes from
 
-Each piece sits behind an interface. Write a new implementation, then change the
-matching line in `lib/config/dependencies.dart`. Screens and cubits stay as they
-are.
+There is no official way to do this, so it takes two unofficial ones.
 
-| To add | Implement | Replaces |
-|---|---|---|
-| Sound | `AudioEngine` | `SimulatedAudioEngine` |
-| YouTube Music | `CatalogRepository` | `SampleCatalogRepository` |
-| Real downloads | `DownloadRepository` | `SimulatedDownloadRepository` |
-| Accounts | `SessionRepository` | `InMemorySessionRepository` |
-| Playlists that last, sharing | `LibraryRepository` | `InMemoryLibraryRepository` |
-| Settings that last | `SettingsRepository` | `InMemorySettingsRepository` |
+**What there is to play** comes from the JSON that YouTube Music's own website
+uses. `InnerTubeClient` asks for a page and `music_parser.dart` turns it into
+models. Every item says whether it is a song or a video, which is how videos are
+kept out.
 
-Three things to know when you do:
+**The sound** comes from links that only YouTube can hand out.
+[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) gets them, in
+`YouTubeStreams.kt`. YouTube often cuts such a link off, at once or after about a
+minute. `ResumingAudioReader` then gets a new one and carries on from the same
+byte. The player and downloads both read through it.
 
-- `Track` has no stream address yet. An audio engine will need one.
-- Search runs on every keystroke. Add a short delay in `SearchCubit` before
-  putting it on a network.
-- "Save on Wi-Fi only" is remembered but has no effect until downloads are real.
+### When it stops working
+
+It will, now and then: YouTube changes things without notice.
+
+1. Find out which half broke:
+
+   ```bash
+   flutter test --tags live --run-skipped
+   ```
+
+   This asks the real YouTube Music for every kind of page. If it fails, the
+   parser needs a fix. The recorded answers in `test/fixtures/` show what it
+   expects.
+2. If that passes but nothing plays, update NewPipeExtractor in
+   `android/app/build.gradle.kts` to its
+   [latest release](https://github.com/TeamNewPipe/NewPipeExtractor/releases).
+   From v0.27.2 on it needs Kotlin 2.5, set in `android/settings.gradle.kts`.
+3. To test the sound by itself, on a device or emulator:
+
+   ```bash
+   flutter test integration_test/playback_test.dart
+   ```
+
+## What is still made up
+
+`lib/config/dependencies.dart` decides what the app runs on: `live()` for real,
+`sample()` for tests. Accounts and sharing only exist in the second. To add
+them, implement `SessionRepository` and `LibraryRepository`.
 
 ## Tests
 
@@ -67,19 +99,36 @@ Three things to know when you do:
 flutter test
 ```
 
-Widget tests run the whole app on the in-memory repositories, so there is nothing
-to mock.
+Widget tests run the whole app on sample data, so there is nothing to mock.
 
-## Getting Started
+## Building a release
 
-This project is a starting point for a Flutter application.
+Create a key once, and keep it safe: updates must be signed with the same one.
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+keytool -genkey -v -keystore ~/viber.jks -keyalg RSA -keysize 2048 -validity 10000 -alias viber
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Describe it in `android/key.properties`, which git ignores:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```properties
+storeFile=/home/you/viber.jks
+storePassword=...
+keyAlias=viber
+keyPassword=...
+```
+
+Then build one APK for each kind of processor:
+
+```bash
+flutter build apk --release --split-per-abi
+```
+
+## Licence
+
+[GNU General Public License 3.0](LICENSE), as NewPipeExtractor requires. Whoever
+you give the app to may ask for its source code.
+
+The font is Schibsted Grotesk, under the
+[SIL Open Font License](assets/fonts/OFL.txt). Other libraries are listed in the
+app under Settings, Licences.

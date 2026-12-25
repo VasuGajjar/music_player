@@ -15,6 +15,7 @@ class SettingsState extends Equatable {
   bool get offline => settings.offline;
   bool get wifiOnly => settings.wifiOnly;
   bool get signedIn => session.signedIn;
+  bool get canSignIn => session.canSignIn;
 
   @override
   List<Object?> get props => [settings, session];

@@ -123,6 +123,7 @@ void main() {
     ).wait;
 
     expect(moods, isNotEmpty);
+    expect({for (final m in moods) m.cover}, hasLength(moods.length));
     expect(releases.every((p) => p.id.startsWith('MPREb_')), isTrue);
     expect(requests, hasLength(1));
   });

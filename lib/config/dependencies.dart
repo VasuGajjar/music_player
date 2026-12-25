@@ -141,7 +141,10 @@ class Dependencies {
     return Dependencies(
       catalog: YouTubeCatalogRepository(InnerTubeClient(web)),
       settings: settings,
-      session: InMemorySessionRepository(const Session(displayName: 'You')),
+      // There are no accounts yet, so nothing may offer one.
+      session: InMemorySessionRepository(
+        const Session(displayName: 'You', canSignIn: false),
+      ),
       library: library,
       history: history,
       downloads: downloads,

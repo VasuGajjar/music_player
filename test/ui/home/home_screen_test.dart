@@ -60,6 +60,8 @@ void main() {
     await pumpApp(tester, catalog: catalog);
     expect(find.text("Couldn't load music."), findsOneWidget);
     expect(find.text('Late drive'), findsOneWidget);
+    // The phone knows this by itself.
+    expect(find.text('Night Bus 42'), findsOneWidget);
 
     catalog.online = true;
     await tester.tap(find.text('Try again'));

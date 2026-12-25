@@ -17,6 +17,9 @@ class JustAudioEngine implements AudioEngine {
   final _failures = StreamController<Object>.broadcast();
   late final StreamSubscription<void> _errors;
 
+  /// The song being streamed, if the loaded one is.
+  _StreamedSong? _current;
+
   @override
   Stream<Duration> get position => _player
       .createPositionStream(
@@ -54,12 +57,21 @@ class JustAudioEngine implements AudioEngine {
     Duration position = Duration.zero,
   }) {
     if (savedAt != null) {
+      _current = null;
       return _player.setAudioSource(
         AudioSource.file(savedAt),
         initialPosition: position,
       );
     }
-    final source = _StreamedSong(_reader, track.id, onGaveUp: _fail);
+    late final _StreamedSong source;
+    source = _current = _StreamedSong(
+      _reader,
+      track.id,
+      // A song that was left while it was still trying is no longer news.
+      onGaveUp: (error) {
+        if (identical(source, _current)) _fail(error);
+      },
+    );
     // The player would keep retrying a song the reader has given up on.
     return Future.any([
       _player.setAudioSource(source, initialPosition: position),

@@ -36,6 +36,16 @@ void main() {
     expect(find.text('Playing from this phone'), findsOneWidget);
   });
 
+  testWidgets('a saved song plays from the phone, online too', (tester) async {
+    await pumpApp(
+      tester,
+      location: '/player',
+      playback: const PlaybackState(track: SampleCatalog.nightBus42),
+    );
+
+    expect(find.text('Playing from this phone'), findsOneWidget);
+  });
+
   testWidgets('like toggles', (tester) async {
     final app = await pumpApp(tester, location: '/player');
     await tester.tap(find.byTooltip('Like'));

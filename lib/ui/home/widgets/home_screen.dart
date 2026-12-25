@@ -73,24 +73,28 @@ class _HomeView extends StatelessWidget {
     );
   }
 
-  List<Widget> _discovery(BuildContext context, HomeState state) =>
-      switch (state.status) {
-        LoadStatus.loading => const [ScreenSection(child: LoadingMessage())],
-        LoadStatus.failure => [
-          ScreenSection(
-            child: LoadFailureMessage(onRetry: context.read<HomeCubit>().load),
-          ),
-        ],
-        LoadStatus.ready => [
-          _shelf(context, 'New on YouTube Music', state.newReleases),
-          _shelf(context, 'Playlists by YouTube Music', state.curated),
-          SongList(
-            title: 'Played recently',
-            tracks: state.recentlyPlayed,
-            emptyText: 'Songs you play will show up here.',
-          ),
-        ],
-      };
+  List<Widget> _discovery(BuildContext context, HomeState state) => [
+    ...switch (state.status) {
+      LoadStatus.loading => const [
+        ScreenSection(bottom: _gap, child: LoadingMessage()),
+      ],
+      LoadStatus.failure => [
+        ScreenSection(
+          bottom: _gap,
+          child: LoadFailureMessage(onRetry: context.read<HomeCubit>().load),
+        ),
+      ],
+      LoadStatus.ready => [
+        _shelf(context, 'New on YouTube Music', state.newReleases),
+        _shelf(context, 'Playlists by YouTube Music', state.curated),
+      ],
+    },
+    SongList(
+      title: 'Played recently',
+      tracks: state.recentlyPlayed,
+      emptyText: 'Songs you play will show up here.',
+    ),
+  ];
 
   Widget _shelf(BuildContext context, String title, List<Playlist> playlists) =>
       SliverPadding(

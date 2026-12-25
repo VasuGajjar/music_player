@@ -29,10 +29,21 @@ class YouTubeCatalogRepository implements CatalogRepository {
   final _Remembered<List<MusicShelf>> _explore;
 
   @override
-  Future<List<Mood>> moods() async => [
-    for (final shelf in await _explorePage())
-      if (shelf.link == 'FEmusic_moods_and_genres') ...shelf.moods,
-  ].take(_maxMoods).toList();
+  Future<List<Mood>> moods() async {
+    final moods = [
+      for (final shelf in await _explorePage())
+        if (shelf.link == 'FEmusic_moods_and_genres') ...shelf.moods,
+    ];
+    return [
+      // They are shown side by side, so no two should look the same.
+      for (final (i, mood) in moods.take(_maxMoods).indexed)
+        Mood(
+          id: mood.id,
+          name: mood.name,
+          cover: CoverStyle.values[i % CoverStyle.values.length],
+        ),
+    ];
+  }
 
   @override
   Future<List<PlaylistShelf>> moodPlaylists(Mood mood) async {

@@ -29,6 +29,28 @@ void main() {
     expect(app.session.current.signedIn, isFalse);
   });
 
+  testWidgets('offers no sign-in where there are no accounts', (tester) async {
+    await pumpApp(tester, canSignIn: false);
+    await open(tester);
+
+    expect(find.text('Sign in'), findsNothing);
+    expect(find.textContaining('guest profile'), findsNothing);
+    expect(find.text('Offline mode'), findsOneWidget);
+  });
+
+  testWidgets('shows the licence and where the source is', (tester) async {
+    await pumpApp(tester, canSignIn: false);
+    await open(tester);
+    await tester.tap(find.text('Licences'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('GNU General Public License, version 3'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Source code:'), findsOneWidget);
+  });
+
   testWidgets('offline mode takes effect behind the sheet', (tester) async {
     await pumpApp(tester);
     await open(tester);
