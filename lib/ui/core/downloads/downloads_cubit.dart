@@ -6,7 +6,16 @@ import '../../../domain/models/download.dart';
 import '../../../domain/models/track.dart';
 import '../cubit/watching_cubit.dart';
 
-enum SaveOutcome { started, removed, offline }
+enum SaveOutcome {
+  started,
+
+  /// Will start once there is a connection it may use.
+  waiting,
+  removed,
+
+  /// Not even tried, because the app is in offline mode.
+  offline,
+}
 
 class DownloadsState extends Equatable {
   const DownloadsState(this._byTrackId);
@@ -17,6 +26,9 @@ class DownloadsState extends Equatable {
   int? percentOf(Track track) => _byTrackId[track.id]?.percent;
 
   bool isSaved(Track track) => _byTrackId[track.id]?.isComplete ?? false;
+
+  /// Whether saving [track] was tried without success.
+  bool hasFailed(Track track) => _byTrackId[track.id]?.hasFailed ?? false;
 
   /// Songs saved or on their way.
   List<Track> get onPhone => [for (final d in _byTrackId.values) d.track];
@@ -41,19 +53,19 @@ class DownloadsCubit extends WatchingCubit<DownloadsState> {
   final DownloadRepository _downloads;
   final SettingsRepository _settings;
 
-  /// Saves [track], or removes it if it is already here or on its way.
+  /// Saves [track], or removes it if it is already here or on its way. One
+  /// that failed is tried again.
   Future<SaveOutcome> toggle(Track track) async {
-    if (state.percentOf(track) != null) {
+    if (state.percentOf(track) != null && !state.hasFailed(track)) {
       await _downloads.remove(track.id);
       return SaveOutcome.removed;
     }
-    return await saveAll([track]) ? SaveOutcome.started : SaveOutcome.offline;
+    return saveAll([track]);
   }
 
-  /// Returns false, saving nothing, when offline.
-  Future<bool> saveAll(List<Track> tracks) async {
-    if (_settings.current.offline) return false;
+  Future<SaveOutcome> saveAll(List<Track> tracks) async {
+    if (_settings.current.offline) return SaveOutcome.offline;
     await _downloads.save(tracks);
-    return true;
+    return _downloads.isConnected ? SaveOutcome.started : SaveOutcome.waiting;
   }
 }

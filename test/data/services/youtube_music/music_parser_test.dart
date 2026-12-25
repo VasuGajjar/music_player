@@ -55,6 +55,7 @@ void main() {
     expect(first.artist, 'Daft Punk & Julian Casablancas');
     expect(first.length, const Duration(minutes: 5, seconds: 38));
     expect(first.artworkUrl, startsWith('https://yt3.googleusercontent.com/'));
+    expect(first.artworkUrl, endsWith('=w544-h544-l90-rj'));
     expect(first.isVideo, isFalse);
     expect(songs, hasLength(4));
   });
@@ -163,14 +164,15 @@ void main() {
       'contents': [
         _row(id: 'good'),
         _row(id: null),
-        _row(id: 'no title', title: null),
+        _row(id: 'untitled', title: null),
         _row(id: 'untyped', type: null),
         _row(id: 'odd', title: {'surprise': true}),
         {'musicResponsiveListItemRenderer': 'not even a map'},
-        _row(id: 'also good'),
+        _row(id: '../../escape'),
+        _row(id: 'also_good'),
       ],
     });
-    expect(tracks.map((t) => t.id), ['good', 'also good']);
+    expect(tracks.map((t) => t.id), ['good', 'also_good']);
   });
 
   test('skips songs that YouTube Music shows greyed out', () {

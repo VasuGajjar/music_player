@@ -137,14 +137,19 @@ class PlaybackRepository {
     _loaded = null;
     _state.value = current.copyWith(buffering: true);
     try {
-      final length = await _engine.load(track, position: position);
+      final length = await _engine.load(
+        track,
+        savedAt: _downloads.pathOf(track.id),
+        position: position,
+      );
       if (load != _latestLoad) return;
       _loaded = track.id;
       final moved = current.position != position;
       _state.value = current.copyWith(buffering: false, length: length);
       if (moved) await _engine.seek(current.position);
       if (current.playing) await _playLoaded(track);
-      if (_neighbour(1) case final next? when next.id != track.id) {
+      if (_neighbour(1) case final next?
+          when next.id != track.id && _downloads.pathOf(next.id) == null) {
         unawaited(_engine.preload(next));
       }
     } on Exception {

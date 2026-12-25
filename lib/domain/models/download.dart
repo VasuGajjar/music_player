@@ -8,6 +8,7 @@ class Download extends Equatable {
     required this.track,
     required this.percent,
     this.megabytes = 0,
+    this.hasFailed = false,
   });
 
   final Track track;
@@ -16,14 +17,26 @@ class Download extends Equatable {
   final int percent;
   final int megabytes;
 
+  /// Whether saving stopped before the end and won't go on by itself.
+  final bool hasFailed;
+
   bool get isComplete => percent >= 100;
 
-  Download copyWith({int? percent}) => Download(
-    track: track,
+  /// The same, from the start.
+  Download get waiting => copyWith(percent: 0);
+
+  Download copyWith({
+    Track? track,
+    int? percent,
+    int? megabytes,
+    bool? hasFailed,
+  }) => Download(
+    track: track ?? this.track,
     percent: percent ?? this.percent,
-    megabytes: megabytes,
+    megabytes: megabytes ?? this.megabytes,
+    hasFailed: hasFailed ?? this.hasFailed,
   );
 
   @override
-  List<Object?> get props => [track, percent, megabytes];
+  List<Object?> get props => [track, percent, megabytes, hasFailed];
 }

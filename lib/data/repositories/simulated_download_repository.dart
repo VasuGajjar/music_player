@@ -33,15 +33,22 @@ class SimulatedDownloadRepository implements DownloadRepository {
   Stream<Map<String, Download>> get changes => _downloads.changes;
 
   @override
+  bool get isConnected => !_settings.current.offline;
+
+  @override
+  String? pathOf(String trackId) => null;
+
+  @override
   Future<void> save(Iterable<Track> tracks) async {
     _set({
-      for (final track in tracks)
-        track.id: Download(
-          track: track,
-          percent: _firstPercent,
-          megabytes: _megabytesPerSong,
-        ),
       ...current,
+      for (final track in tracks)
+        if (current[track.id]?.hasFailed ?? true)
+          track.id: Download(
+            track: track,
+            percent: _firstPercent,
+            megabytes: _megabytesPerSong,
+          ),
     });
   }
 
@@ -63,8 +70,7 @@ class SimulatedDownloadRepository implements DownloadRepository {
 
   /// Runs the clock only while there is something to fetch and a connection.
   void _syncTimer() {
-    final active =
-        !_settings.current.offline && current.values.any((d) => !d.isComplete);
+    final active = !_settings.current.offline && current.values.any(_isMoving);
     if (!active) {
       _timer?.cancel();
       _timer = null;
@@ -75,10 +81,12 @@ class SimulatedDownloadRepository implements DownloadRepository {
 
   void _advance() => _set({
     for (final MapEntry(key: id, value: download) in current.entries)
-      id: download.isComplete
-          ? download
-          : download.copyWith(
+      id: _isMoving(download)
+          ? download.copyWith(
               percent: (download.percent + _percentPerTick).clamp(0, 100),
-            ),
+            )
+          : download,
   });
+
+  static bool _isMoving(Download d) => !d.isComplete && !d.hasFailed;
 }

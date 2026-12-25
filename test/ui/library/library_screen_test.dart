@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_player/data/services/sample_catalog.dart';
+import 'package:music_player/domain/models/download.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -31,6 +33,26 @@ void main() {
     expect(find.text('3 songs ready offline'), findsOneWidget);
     expect(find.text('Night Bus 42'), findsNothing);
     await dismissToast(tester);
+  });
+
+  testWidgets('a song that could not be saved can be tried again', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      location: '/library?show=saved',
+      downloads: const [
+        Download(track: SampleCatalog.lowSun, percent: 40, hasFailed: true),
+      ],
+    );
+    expect(find.text("Couldn't save. Tap to retry."), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Save Low Sun to phone'));
+    await tester.pump();
+    expect(app.downloads.current['low-sun']!.hasFailed, isFalse);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove Low Sun from phone'), findsOneWidget);
   });
 
   testWidgets('with nothing saved, explains how to save', (tester) async {

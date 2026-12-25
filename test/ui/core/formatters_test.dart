@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/domain/models/cover_style.dart';
 import 'package:music_player/domain/models/playlist.dart';
+import 'package:music_player/domain/models/track.dart';
 import 'package:music_player/ui/core/formatters.dart';
 
 import '../../helpers/tracks.dart';
@@ -32,6 +33,19 @@ void main() {
     expect(songCount(0), '0 songs');
     expect(songCount(1), '1 song');
     expect(songCount(5), '5 songs');
+  });
+
+  test('counts videos apart from songs', () {
+    const video = Track(
+      id: 'v',
+      title: 'V',
+      artist: 'A',
+      cover: CoverStyle.bus,
+      isVideo: true,
+    );
+    expect(trackCount([track('a'), track('b')]), '2 songs');
+    expect(trackCount([track('a'), video]), '1 song and 1 video');
+    expect(trackCount([video, video]), '0 songs and 2 videos');
   });
 
   test('playlist subtitle names the friends on it', () {

@@ -93,14 +93,19 @@ class _Subtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percent = context.select(
-      (DownloadsCubit cubit) => cubit.state.percentOf(track),
+    final (percent, hasFailed) = context.select(
+      (DownloadsCubit cubit) =>
+          (cubit.state.percentOf(track), cubit.state.hasFailed(track)),
     );
-    final saving = percent != null && percent < 100;
     return Text(
-      saving
-          ? 'Saving, $percent%'
-          : [track.artist, if (addedBy != null) 'added by $addedBy'].join(', '),
+      switch (percent) {
+        _ when hasFailed => "Couldn't save. Tap to retry.",
+        final percent? when percent < 100 => 'Saving, $percent%',
+        _ => [
+          track.artist,
+          if (addedBy != null) 'added by $addedBy',
+        ].join(', '),
+      },
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: context.text.bodySmall,

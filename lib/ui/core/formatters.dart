@@ -1,4 +1,5 @@
 import '../../domain/models/playlist.dart';
+import '../../domain/models/track.dart';
 
 /// `1:12`, or `1:02:05` past an hour.
 String formatDuration(Duration duration) {
@@ -11,10 +12,21 @@ String formatDuration(Duration duration) {
 
 String songCount(int count) => count == 1 ? '1 song' : '$count songs';
 
+/// `12 songs`, or `12 songs and 3 videos`.
+String trackCount(List<Track> tracks) {
+  final videos = tracks.where((t) => t.isVideo).length;
+  final songs = songCount(tracks.length - videos);
+  return switch (videos) {
+    0 => songs,
+    1 => '$songs and 1 video',
+    _ => '$songs and $videos videos',
+  };
+}
+
 /// `5 songs, with Riya and Dev`, `4 songs, by YouTube Music`, or
 /// `8 songs, Album • Daft Punk`.
 String playlistSubtitle(Playlist playlist) => [
-  songCount(playlist.entries.length),
+  trackCount(playlist.tracks),
   if (!playlist.isOwn)
     playlist.description.isEmpty ? 'by YouTube Music' : playlist.description,
   if (playlist.members.isNotEmpty)

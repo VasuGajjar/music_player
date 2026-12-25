@@ -15,12 +15,13 @@ class SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percent = context.select(
-      (DownloadsCubit cubit) => cubit.state.percentOf(track),
+    final (percent, hasFailed) = context.select(
+      (DownloadsCubit cubit) =>
+          (cubit.state.percentOf(track), cubit.state.hasFailed(track)),
     );
     return IconButton(
       onPressed: () => context.toggleSaved(track),
-      tooltip: percent == null
+      tooltip: percent == null || hasFailed
           ? 'Save ${track.title} to phone'
           : 'Remove ${track.title} from phone',
       style: IconButton.styleFrom(
@@ -33,6 +34,11 @@ class SaveButton extends StatelessWidget {
       icon: SizedBox.square(
         dimension: 22,
         child: switch (percent) {
+          _ when hasFailed => AppIcon(
+            AppIcons.save,
+            size: 22,
+            color: context.colors.error,
+          ),
           null => AppIcon(
             AppIcons.save,
             size: 22,

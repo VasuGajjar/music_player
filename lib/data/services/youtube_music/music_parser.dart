@@ -114,6 +114,9 @@ String? parseAudioPlaylistId(Json albumPage) => _values(
 ).whereType<String>().where((id) => id.startsWith('OLAK5uy_')).firstOrNull;
 
 const _separator = ' • ';
+
+/// Ids become file names and parts of addresses.
+final _safeId = RegExp(r'^[\w-]+$');
 final _clockTime = RegExp(r'^\d+(:\d\d)+$');
 
 /// A song in a list.
@@ -163,7 +166,7 @@ Track? _track({
   required Duration? length,
   required String? artworkUrl,
 }) {
-  if (id is! String || title.isEmpty) return null;
+  if (id is! String || !_safeId.hasMatch(id) || title.isEmpty) return null;
   final bool isVideo;
   switch (type) {
     // "Audio track video": the song itself, as its label released it.
@@ -203,6 +206,7 @@ Playlist? _playlist(Json item) {
   } else {
     return null; // An artist or a podcast.
   }
+  if (!_safeId.hasMatch(id)) return null;
   return Playlist(
     id: id,
     name: name,
@@ -220,12 +224,14 @@ Mood? _mood(Json item) {
   return Mood(id: id, name: name, cover: CoverStyle.forId(name));
 }
 
-/// The largest picture there is.
+/// The largest picture there is. Lists only offer small ones, but Google's
+/// picture servers scale to order.
 String? _artwork(Object? node) {
   final sizes = _first(node, 'thumbnails');
-  return sizes is List && sizes.isNotEmpty
-      ? _string(_at(sizes.last, ['url']))
-      : null;
+  if (sizes is! List || sizes.isEmpty) return null;
+  return _string(
+    _at(sizes.last, ['url']),
+  )?.replaceFirst(RegExp(r'=w\d+-h\d+.*$'), '=w544-h544-l90-rj');
 }
 
 Duration? _length(String text) {

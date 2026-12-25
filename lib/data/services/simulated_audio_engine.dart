@@ -32,6 +32,7 @@ class SimulatedAudioEngine implements AudioEngine {
   @override
   Future<Duration?> load(
     Track track, {
+    String? savedAt,
     Duration position = Duration.zero,
   }) async {
     _timer?.cancel();

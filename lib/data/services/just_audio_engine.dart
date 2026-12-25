@@ -48,7 +48,17 @@ class JustAudioEngine implements AudioEngine {
   Stream<Object> get failures => _failures.stream;
 
   @override
-  Future<Duration?> load(Track track, {Duration position = Duration.zero}) {
+  Future<Duration?> load(
+    Track track, {
+    String? savedAt,
+    Duration position = Duration.zero,
+  }) {
+    if (savedAt != null) {
+      return _player.setAudioSource(
+        AudioSource.file(savedAt),
+        initialPosition: position,
+      );
+    }
     final source = _StreamedSong(_reader, track.id, onGaveUp: _fail);
     // The player would keep retrying a song the reader has given up on.
     return Future.any([

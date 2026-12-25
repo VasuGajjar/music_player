@@ -395,9 +395,34 @@ void main() {
       expect(history.current, [c, a]);
     });
 
+    test('plays a saved song from the phone', () async {
+      player.dispose();
+      player = PlaybackRepository(
+        engine = FakeAudioEngine(),
+        _SavedSongs(settings, {'b': '/songs/b.m4a'}),
+        settings,
+        history,
+      );
+      await player.play(a, queue: [a, b]);
+      expect(engine.savedAt, isNull);
+      // Nothing to get ready: it is here already.
+      expect(engine.preloads, isEmpty);
+      await player.next();
+      expect(engine.savedAt, '/songs/b.m4a');
+    });
+
     test('gets the next song ready while one plays', () async {
       await player.play(a, queue: [a, b, c]);
       expect(engine.preloads, ['b']);
     });
   });
+}
+
+class _SavedSongs extends SimulatedDownloadRepository {
+  _SavedSongs(super.settings, this._paths);
+
+  final Map<String, String> _paths;
+
+  @override
+  String? pathOf(String trackId) => _paths[trackId];
 }

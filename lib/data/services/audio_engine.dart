@@ -20,7 +20,13 @@ abstract interface class AudioEngine {
 
   /// Loads [track], replacing the last one. Returns its length if known, and
   /// throws if it can't be played.
-  Future<Duration?> load(Track track, {Duration position = Duration.zero});
+  ///
+  /// Pass the path of its audio as [savedAt] if it is on this phone.
+  Future<Duration?> load(
+    Track track, {
+    String? savedAt,
+    Duration position = Duration.zero,
+  });
 
   /// Makes a later [load] of [track] faster, if possible. Never throws.
   Future<void> preload(Track track);

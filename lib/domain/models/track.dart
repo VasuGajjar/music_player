@@ -33,6 +33,17 @@ class Track extends Equatable {
   bool matches(String query) =>
       '$title $artist $mood'.toLowerCase().contains(query.trim().toLowerCase());
 
+  Track withArtwork(String url) => Track(
+    id: id,
+    title: title,
+    artist: artist,
+    length: length,
+    mood: mood,
+    cover: cover,
+    artworkUrl: url,
+    isVideo: isVideo,
+  );
+
   @override
   List<Object?> get props => [
     id,

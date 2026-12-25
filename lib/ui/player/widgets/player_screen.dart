@@ -217,8 +217,9 @@ class _BottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percent = context.select(
-      (DownloadsCubit cubit) => cubit.state.percentOf(track),
+    final (percent, hasFailed) = context.select(
+      (DownloadsCubit cubit) =>
+          (cubit.state.percentOf(track), cubit.state.hasFailed(track)),
     );
     final playlistId = context.select(
       (PlayerCubit cubit) => cubit.state.shareablePlaylistId,
@@ -230,6 +231,7 @@ class _BottomActions extends StatelessWidget {
         Flexible(
           child: _TextAction(
             label: switch (percent) {
+              _ when hasFailed => "Couldn't save. Retry",
               null => 'Save to phone',
               >= 100 => 'Saved on phone',
               _ => 'Saving, $percent%',

@@ -21,6 +21,9 @@ class FakeAudioEngine implements AudioEngine {
   /// Holds a song's loading back until completed.
   final gates = <String, Completer<void>>{};
 
+  /// Where the last song was loaded from, if from the phone.
+  String? savedAt;
+
   Duration? length;
   bool playing = false;
 
@@ -42,9 +45,11 @@ class FakeAudioEngine implements AudioEngine {
   @override
   Future<Duration?> load(
     Track track, {
+    String? savedAt,
     Duration position = Duration.zero,
   }) async {
     loads.add(track.id);
+    this.savedAt = savedAt;
     await gates[track.id]?.future;
     if (broken.contains(track.id)) throw Exception('broken');
     return length;

@@ -18,5 +18,7 @@ class Observed<T> {
 
   Stream<T> get changes => _changes.stream;
 
+  bool get isClosed => _changes.isClosed;
+
   void close() => unawaited(_changes.close());
 }
