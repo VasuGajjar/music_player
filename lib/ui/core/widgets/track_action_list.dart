@@ -51,7 +51,12 @@ class _Row extends StatelessWidget {
       child: Row(
         spacing: 12,
         children: [
-          CoverArt(style: track.cover, size: 44, radius: 4),
+          CoverArt(
+            style: track.cover,
+            artworkUrl: track.artworkUrl,
+            size: 44,
+            radius: 4,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

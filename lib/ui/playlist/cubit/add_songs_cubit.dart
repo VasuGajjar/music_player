@@ -21,7 +21,10 @@ class AddSongsCubit extends WatchingCubit<List<Track>?> {
 
   Future<void> load() async {
     try {
-      _suggestions = await _catalog.suggestions();
+      final songs = _library.current.own
+          .where((p) => p.id == _playlistId)
+          .expand((p) => p.tracks);
+      _suggestions = await _catalog.suggestions(seed: songs.lastOrNull);
     } on Object catch (error, stackTrace) {
       _suggestions = const [];
       if (!isClosed) addError(error, stackTrace);

@@ -1,0 +1,274 @@
+import '../../../domain/models/cover_style.dart';
+import '../../../domain/models/mood.dart';
+import '../../../domain/models/playlist.dart';
+import '../../../domain/models/track.dart';
+
+/// Turns YouTube Music's answers into the app's models.
+///
+/// Those answers describe a web page, not data, and change without notice. So
+/// this looks for the parts it knows wherever they are, and leaves out what it
+/// can't make sense of instead of failing.
+typedef Json = Map<String, Object?>;
+
+/// A titled row of things on a page. Usually all of one kind.
+class MusicShelf {
+  const MusicShelf({
+    this.title = '',
+    this.link,
+    this.tracks = const [],
+    this.playlists = const [],
+    this.moods = const [],
+  });
+
+  final String title;
+
+  /// The page behind the title, which tells shelves apart in any language.
+  final String? link;
+  final List<Track> tracks;
+
+  /// Playlists and albums.
+  final List<Playlist> playlists;
+  final List<Mood> moods;
+}
+
+/// The top of a playlist's or album's page.
+class MusicHeader {
+  const MusicHeader({
+    required this.title,
+    required this.artist,
+    required this.description,
+    this.artworkUrl,
+  });
+
+  final String title;
+
+  /// Empty for playlists.
+  final String artist;
+  final String description;
+  final String? artworkUrl;
+}
+
+List<MusicShelf> parseShelves(Json page) => [
+  for (final shelf in _all(page, 'musicCarouselShelfRenderer'))
+    MusicShelf(
+      title: _text(_first(_at(shelf, ['header']), 'title')),
+      link: _string(_first(_at(shelf, ['header']), 'browseId')),
+      tracks: parseTracks(shelf),
+      playlists: [
+        for (final item in _all(shelf, 'musicTwoRowItemRenderer'))
+          ?_playlist(item),
+      ],
+      moods: [
+        for (final item in _all(shelf, 'musicNavigationButtonRenderer'))
+          ?_mood(item),
+      ],
+    ),
+];
+
+/// Every song and video in [page], in order and without repeats. Podcasts, and
+/// anything else that isn't clearly music, are left out.
+///
+/// An album's own page leaves out what all its songs share, so that can be
+/// given as [artist] and [artworkUrl].
+List<Track> parseTracks(
+  Object? page, {
+  String artist = '',
+  String? artworkUrl,
+}) {
+  final tracks = <String, Track>{};
+  for (final track in [
+    for (final row in _all(page, 'musicResponsiveListItemRenderer'))
+      ?_listed(row, artist, artworkUrl),
+    for (final row in _all(page, 'playlistPanelVideoRenderer')) ?_queued(row),
+  ]) {
+    tracks.putIfAbsent(track.id, () => track);
+  }
+  return tracks.values.toList();
+}
+
+MusicHeader? parseHeader(Json page) {
+  final header = _all(page, 'musicResponsiveHeaderRenderer').firstOrNull;
+  final title = _text(_at(header, ['title']));
+  if (title.isEmpty) return null;
+  final artist = _text(_at(header, ['straplineTextOne']));
+  return MusicHeader(
+    title: title,
+    artist: artist,
+    description: [
+      _text(_at(header, ['subtitle'])),
+      if (artist.isNotEmpty) artist,
+    ].join(_separator),
+    artworkUrl: _artwork(_at(header, ['thumbnail'])),
+  );
+}
+
+/// What to ask for to get the rest of a long playlist, or null at its end.
+String? parseContinuation(Json page) =>
+    _string(_first(_all(page, 'continuationItemRenderer').lastOrNull, 'token'));
+
+/// The playlist with an album's songs as audio. The album's own page often
+/// lists their videos instead.
+String? parseAudioPlaylistId(Json albumPage) => _values(
+  albumPage,
+  'playlistId',
+).whereType<String>().where((id) => id.startsWith('OLAK5uy_')).firstOrNull;
+
+const _separator = ' • ';
+final _clockTime = RegExp(r'^\d+(:\d\d)+$');
+
+/// A song in a list.
+Track? _listed(Json row, String artist, String? artworkUrl) {
+  if (row['musicItemRendererDisplayPolicy'] case final String policy
+      when policy.endsWith('GREY_OUT')) {
+    return null;
+  }
+  final columns = [
+    for (final column in _all(
+      row['flexColumns'],
+      'musicResponsiveListItemFlexColumnRenderer',
+    ))
+      _text(column['text']),
+  ];
+  // "Artist & Artist • Album • 3:28", or just the first of those.
+  final byline = (columns.elementAtOrNull(1) ?? '').split(_separator);
+  final fixed = _all(
+    row['fixedColumns'],
+    'musicResponsiveListItemFixedColumnRenderer',
+  ).firstOrNull;
+  return _track(
+    id: _at(row, ['playlistItemData', 'videoId']) ?? _first(row, 'videoId'),
+    type: _first(row, 'musicVideoType'),
+    title: columns.firstOrNull ?? '',
+    artist: byline.first.isEmpty ? artist : byline.first,
+    length: _length(_text(fixed?['text'])) ?? _length(byline.last),
+    artworkUrl: _artwork(row['thumbnail']) ?? artworkUrl,
+  );
+}
+
+/// A song in a queue, which is described a little differently.
+Track? _queued(Json row) => _track(
+  id: row['videoId'],
+  type: _first(row, 'musicVideoType'),
+  title: _text(row['title']),
+  artist: _text(row['longBylineText']).split(_separator).first,
+  length: _length(_text(row['lengthText'])),
+  artworkUrl: _artwork(row['thumbnail']),
+);
+
+Track? _track({
+  required Object? id,
+  required Object? type,
+  required String title,
+  required String artist,
+  required Duration? length,
+  required String? artworkUrl,
+}) {
+  if (id is! String || title.isEmpty) return null;
+  final bool isVideo;
+  switch (type) {
+    // "Audio track video": the song itself, as its label released it.
+    case 'MUSIC_VIDEO_TYPE_ATV':
+      isVideo = false;
+    // An artist's music video, somebody's upload, or a label's.
+    case 'MUSIC_VIDEO_TYPE_OMV' ||
+        'MUSIC_VIDEO_TYPE_UGC' ||
+        'MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC':
+      isVideo = true;
+    default:
+      return null;
+  }
+  return Track(
+    id: id,
+    title: title,
+    artist: artist,
+    length: length,
+    cover: CoverStyle.forId(id),
+    artworkUrl: artworkUrl,
+    isVideo: isVideo,
+  );
+}
+
+/// A playlist or album on a shelf, without its songs.
+Playlist? _playlist(Json item) {
+  final page = _string(
+    _at(item, ['navigationEndpoint', 'browseEndpoint', 'browseId']),
+  );
+  final name = _text(item['title']);
+  if (page == null || name.isEmpty) return null;
+  final String id;
+  if (page.startsWith('VL')) {
+    id = page.substring(2);
+  } else if (page.startsWith('MPRE')) {
+    id = page;
+  } else {
+    return null; // An artist or a podcast.
+  }
+  return Playlist(
+    id: id,
+    name: name,
+    description: _text(item['subtitle']),
+    cover: CoverStyle.forId(id),
+    artworkUrl: _artwork(item['thumbnailRenderer']),
+    source: PlaylistSource.youtubeMusic,
+  );
+}
+
+Mood? _mood(Json item) {
+  final name = _text(item['buttonText']);
+  final id = _string(_first(item['clickCommand'], 'params'));
+  if (name.isEmpty || id == null) return null;
+  return Mood(id: id, name: name, cover: CoverStyle.forId(name));
+}
+
+/// The largest picture there is.
+String? _artwork(Object? node) {
+  final sizes = _first(node, 'thumbnails');
+  return sizes is List && sizes.isNotEmpty
+      ? _string(_at(sizes.last, ['url']))
+      : null;
+}
+
+Duration? _length(String text) {
+  if (!_clockTime.hasMatch(text)) return null;
+  final seconds = text
+      .split(':')
+      .fold(0, (total, part) => total * 60 + int.parse(part));
+  return Duration(seconds: seconds);
+}
+
+/// Text comes in pieces, one per link or style.
+String _text(Object? node) => switch (_at(node, ['runs'])) {
+  final List<Object?> runs => [
+    for (final run in runs) _string(_at(run, ['text'])) ?? '',
+  ].join().trim(),
+  _ => '',
+};
+
+String? _string(Object? value) => value is String ? value : null;
+
+Object? _at(Object? node, List<String> path) {
+  for (final key in path) {
+    if (node is! Map) return null;
+    node = node[key];
+  }
+  return node;
+}
+
+/// Every value stored under [key], however deep, in order.
+Iterable<Object?> _values(Object? node, String key) sync* {
+  if (node is Map) {
+    for (final entry in node.entries) {
+      if (entry.key == key) yield entry.value;
+      yield* _values(entry.value, key);
+    }
+  } else if (node is List) {
+    for (final item in node) {
+      yield* _values(item, key);
+    }
+  }
+}
+
+Object? _first(Object? node, String key) => _values(node, key).firstOrNull;
+
+Iterable<Json> _all(Object? node, String key) =>
+    _values(node, key).whereType<Json>();

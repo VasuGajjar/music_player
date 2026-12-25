@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/cover_style.dart';
-import '../../core/theme/theme_context.dart';
-import '../../core/widgets/cover_art.dart';
-import '../../core/widgets/screen_scroll_view.dart';
+import '../theme/theme_context.dart';
+import 'cover_art.dart';
+import 'screen_scroll_view.dart';
 
 /// A titled row of covers that scrolls sideways, off the edge of the screen.
 class Shelf extends StatelessWidget {
@@ -47,11 +47,13 @@ class ShelfItem extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     super.key,
+    this.artworkUrl,
   });
 
   static const _size = 148.0;
 
   final CoverStyle cover;
+  final String? artworkUrl;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -65,7 +67,12 @@ class ShelfItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CoverArt(style: cover, size: _size, radius: 6),
+          CoverArt(
+            style: cover,
+            artworkUrl: artworkUrl,
+            size: _size,
+            radius: 6,
+          ),
           const SizedBox(height: 10),
           Text(
             title,

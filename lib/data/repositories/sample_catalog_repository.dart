@@ -8,13 +8,28 @@ class SampleCatalogRepository implements CatalogRepository {
   const SampleCatalogRepository();
 
   @override
-  List<Mood> get moods => SampleCatalog.moods;
+  Future<List<Mood>> moods() async => SampleCatalog.moods;
 
   @override
-  Future<List<Track>> newReleases() async => SampleCatalog.newReleases;
+  Future<List<PlaylistShelf>> moodPlaylists(Mood mood) async => const [
+    PlaylistShelf(
+      title: 'Made for this',
+      playlists: SampleCatalog.curatedPlaylists,
+    ),
+  ];
 
   @override
-  Future<List<Track>> recentlyPlayed() async => SampleCatalog.recentlyPlayed;
+  Future<List<Playlist>> newReleases() async => SampleCatalog.newReleases;
+
+  @override
+  Future<List<Playlist>> curatedPlaylists() async =>
+      SampleCatalog.curatedPlaylists;
+
+  @override
+  Future<Playlist?> playlist(String id) async => [
+    ...SampleCatalog.curatedPlaylists,
+    ...SampleCatalog.newReleases,
+  ].where((p) => p.id == id).firstOrNull;
 
   @override
   Future<List<Track>> popular() async => SampleCatalog.popular;
@@ -26,9 +41,5 @@ class SampleCatalogRepository implements CatalogRepository {
   ];
 
   @override
-  Future<List<Track>> suggestions() async => SampleCatalog.tracks;
-
-  @override
-  Future<List<Playlist>> curatedPlaylists() async =>
-      SampleCatalog.curatedPlaylists;
+  Future<List<Track>> suggestions({Track? seed}) async => SampleCatalog.tracks;
 }

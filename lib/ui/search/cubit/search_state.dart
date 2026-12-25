@@ -6,6 +6,7 @@ class SearchState extends Equatable {
     this.query = '',
     this.status = LoadStatus.loading,
     this.results = const [],
+    this.moods = const [],
   });
 
   final bool offline;
@@ -15,6 +16,9 @@ class SearchState extends Equatable {
   /// Matches for [query], or suggestions while it is empty.
   final List<Track> results;
 
+  /// Empty until loaded, and when they couldn't be.
+  final List<Mood> moods;
+
   bool get hasQuery => query.trim().isNotEmpty;
 
   SearchState copyWith({
@@ -22,13 +26,15 @@ class SearchState extends Equatable {
     String? query,
     LoadStatus? status,
     List<Track>? results,
+    List<Mood>? moods,
   }) => SearchState(
     offline: offline ?? this.offline,
     query: query ?? this.query,
     status: status ?? this.status,
     results: results ?? this.results,
+    moods: moods ?? this.moods,
   );
 
   @override
-  List<Object?> get props => [offline, query, status, results];
+  List<Object?> get props => [offline, query, status, results, moods];
 }

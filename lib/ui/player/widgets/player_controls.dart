@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/models/cover_style.dart';
-import '../../core/theme/cover_palette.dart';
+import '../../core/theme/cover_theme.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/round_icon_button.dart';
 import '../cubit/player_cubit.dart';
@@ -15,11 +14,10 @@ class PlayerControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PlayerCubit>();
-    final (playing, waiting, cover) = context.select(
-      (PlayerCubit cubit) =>
-          (cubit.state.playing, cubit.state.waiting, cubit.state.track?.cover),
+    final (playing, waiting) = context.select(
+      (PlayerCubit cubit) => (cubit.state.playing, cubit.state.waiting),
     );
-    final palette = CoverPalette.of(cover ?? CoverStyle.lanterns);
+    final palette = CoverTheme.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 28,

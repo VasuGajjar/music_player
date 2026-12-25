@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../domain/models/playlist.dart';
+import '../../../domain/models/track.dart';
 import '../../../routing/routes.dart';
+import '../../core/widgets/load_message.dart';
+import '../../core/widgets/page_back_button.dart';
 import '../../core/widgets/redirect.dart';
 import '../../core/widgets/screen_scroll_view.dart';
 import '../../core/widgets/song_list.dart';
@@ -35,7 +39,30 @@ class _PlaylistView extends StatelessWidget {
     final state = context.watch<PlaylistCubit>().state;
     if (state.isMissing) return const Redirect(to: Routes.library);
     final playlist = state.playlist;
-    if (playlist == null) return const SizedBox.shrink();
+    if (playlist == null) {
+      return ScreenScrollView(
+        slivers: [
+          const ScreenSection(bottom: 18, child: PageBackButton()),
+          ScreenSection(
+            child: state.hasFailed
+                ? LoadFailureMessage(
+                    onRetry: context.read<PlaylistCubit>().load,
+                  )
+                : const LoadingMessage(),
+          ),
+        ],
+      );
+    }
+    // The queue is the whole playlist in the order shown: songs, then videos.
+    final songs = [
+      for (final track in playlist.tracks)
+        if (!track.isVideo) track,
+    ];
+    final videos = [
+      for (final track in playlist.tracks)
+        if (track.isVideo) track,
+    ];
+    final queue = [...songs, ...videos];
     return ScreenScrollView(
       slivers: [
         ScreenSection(bottom: 18, child: PlaylistHeader(playlist: playlist)),
@@ -44,7 +71,8 @@ class _PlaylistView extends StatelessWidget {
           child: PlaylistActions(playlist: playlist, isAdded: state.isAdded),
         ),
         SongList(
-          tracks: playlist.tracks,
+          tracks: songs,
+          queue: queue,
           sourcePlaylistId: playlist.id,
           // "Added by you" says nothing until there is someone else.
           addedBy: {
@@ -52,9 +80,26 @@ class _PlaylistView extends StatelessWidget {
               for (final entry in playlist.entries)
                 entry.track.id: ?entry.addedBy,
           },
-          emptyText: 'No songs yet. Tap the plus to add some.',
+          emptyText: _emptyText(playlist, videos),
         ),
+        if (videos.isNotEmpty) ...[
+          const SliverPadding(padding: EdgeInsets.only(top: 24)),
+          SongList(
+            title: 'Videos',
+            tracks: videos,
+            queue: queue,
+            sourcePlaylistId: playlist.id,
+            emptyText: '',
+          ),
+        ],
       ],
     );
+  }
+
+  static String _emptyText(Playlist playlist, List<Track> videos) {
+    if (playlist.isOwn) return 'No songs yet. Tap the plus to add some.';
+    return videos.isEmpty
+        ? 'There are no songs here.'
+        : 'This playlist only has videos.';
   }
 }

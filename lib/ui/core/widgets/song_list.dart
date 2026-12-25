@@ -13,11 +13,15 @@ class SongList extends StatelessWidget {
     required this.emptyText,
     super.key,
     this.title,
+    this.queue,
     this.sourcePlaylistId,
     this.addedBy = const {},
   });
 
   final List<Track> tracks;
+
+  /// What tapping a song queues, if it is more than [tracks].
+  final List<Track>? queue;
   final String emptyText;
   final String? title;
   final String? sourcePlaylistId;
@@ -56,7 +60,7 @@ class SongList extends StatelessWidget {
             return SongRow(
               key: ValueKey(track.id),
               track: track,
-              queue: tracks,
+              queue: queue ?? tracks,
               sourcePlaylistId: sourcePlaylistId,
               addedBy: addedBy[track.id],
             );

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_player/data/repositories/in_memory_history_repository.dart';
 import 'package:music_player/data/repositories/in_memory_settings_repository.dart';
 import 'package:music_player/data/repositories/playback_repository.dart';
 import 'package:music_player/data/repositories/simulated_download_repository.dart';
@@ -18,6 +19,7 @@ final c = track('c', seconds: 10);
 void main() {
   late InMemorySettingsRepository settings;
   late SimulatedDownloadRepository downloads;
+  late InMemoryHistoryRepository history;
   late PlaybackRepository player;
 
   void clockTest(
@@ -29,15 +31,18 @@ void main() {
     testWidgets(name, (tester) async {
       settings = InMemorySettingsRepository();
       downloads = SimulatedDownloadRepository(settings, seed: saved);
+      history = InMemoryHistoryRepository();
       player = PlaybackRepository(
         SimulatedAudioEngine(),
         downloads,
         settings,
+        history,
         initial: initial,
       );
       await body(tester);
       player.dispose();
       downloads.dispose();
+      history.dispose();
       settings.dispose();
     });
   }
@@ -226,7 +231,8 @@ void main() {
       engine = FakeAudioEngine();
       settings = InMemorySettingsRepository();
       downloads = SimulatedDownloadRepository(settings);
-      player = PlaybackRepository(engine, downloads, settings);
+      history = InMemoryHistoryRepository();
+      player = PlaybackRepository(engine, downloads, settings, history);
       failures = [];
       player.failures.listen(failures.add);
     });
@@ -234,6 +240,7 @@ void main() {
     tearDown(() {
       player.dispose();
       downloads.dispose();
+      history.dispose();
       settings.dispose();
     });
 
@@ -375,6 +382,17 @@ void main() {
       expect(player.current.position, Duration.zero);
       engine.gates['b']!.complete();
       await skipping;
+    });
+
+    test('remembers what was played, not what failed or was skipped', () async {
+      engine.broken.add('b');
+      await player.play(a, queue: [a, b, c]);
+      await player.next();
+      await player.toggle();
+      await player.next();
+
+      expect(now(), 'a');
+      expect(history.current, [c, a]);
     });
 
     test('gets the next song ready while one plays', () async {

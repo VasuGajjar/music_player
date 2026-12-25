@@ -4,6 +4,7 @@ import '../../domain/models/playback_state.dart';
 import '../../domain/models/track.dart';
 import '../services/audio_engine.dart';
 import 'download_repository.dart';
+import 'history_repository.dart';
 import 'observed.dart';
 import 'settings_repository.dart';
 
@@ -12,7 +13,8 @@ class PlaybackRepository {
   PlaybackRepository(
     this._engine,
     this._downloads,
-    this._settings, {
+    this._settings,
+    this._history, {
     PlaybackState initial = const PlaybackState(),
   }) : _state = Observed(initial) {
     _subscriptions = [
@@ -35,6 +37,7 @@ class PlaybackRepository {
   final AudioEngine _engine;
   final DownloadRepository _downloads;
   final SettingsRepository _settings;
+  final HistoryRepository _history;
   final Observed<PlaybackState> _state;
   final _failures = StreamController<PlaybackFailure>.broadcast();
   late final List<StreamSubscription<void>> _subscriptions;
@@ -96,7 +99,7 @@ class PlaybackRepository {
     if (!_isAvailable(track)) return false;
     _state.value = current.copyWith(playing: true);
     if (_loaded == track.id) {
-      await _engine.play();
+      await _playLoaded(track);
     } else {
       _failuresInARow = 0;
       await _load(track, position: current.position);
@@ -140,13 +143,18 @@ class PlaybackRepository {
       final moved = current.position != position;
       _state.value = current.copyWith(buffering: false, length: length);
       if (moved) await _engine.seek(current.position);
-      if (current.playing) await _engine.play();
+      if (current.playing) await _playLoaded(track);
       if (_neighbour(1) case final next? when next.id != track.id) {
         unawaited(_engine.preload(next));
       }
     } on Exception {
       if (load == _latestLoad) await _onFailed(track);
     }
+  }
+
+  Future<void> _playLoaded(Track track) {
+    _history.add(track);
+    return _engine.play();
   }
 
   /// The nearest song in the queue that can play, in steps of [step], wrapping

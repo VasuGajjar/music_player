@@ -29,19 +29,31 @@ class SearchCubit extends WatchingCubit<SearchState> {
   final DownloadRepository _downloads;
   final SettingsRepository _settings;
 
+  static const _pause = Duration(milliseconds: 350);
+
+  Timer? _typing;
+
   /// Numbers each load, so a slow answer can't overwrite a newer one.
   int _latest = 0;
 
-  List<Mood> get moods => _catalog.moods;
-
-  Future<void> search(String query) {
-    if (query == state.query) return Future.value();
+  /// Searches once there has been a short pause in the typing.
+  void search(String query) {
+    if (query == state.query) return;
+    _typing?.cancel();
     emit(state.copyWith(query: query));
-    return load();
+    if (state.offline || !state.hasQuery) {
+      unawaited(load());
+      return;
+    }
+    // Whatever is still on its way answers an older question.
+    _latest++;
+    emit(state.copyWith(status: LoadStatus.loading));
+    _typing = Timer(_pause, load);
   }
 
   Future<void> load() async {
     final request = ++_latest;
+    unawaited(_loadMoods());
     final offline = _settings.current.offline;
     if (offline) {
       emit(
@@ -66,6 +78,23 @@ class SearchCubit extends WatchingCubit<SearchState> {
       addError(error, stackTrace);
       emit(state.copyWith(status: LoadStatus.failure));
     }
+  }
+
+  /// Moods are an extra: without them, search still works.
+  Future<void> _loadMoods() async {
+    if (state.moods.isNotEmpty || _settings.current.offline) return;
+    try {
+      final moods = await _catalog.moods();
+      if (!isClosed) emit(state.copyWith(moods: moods));
+    } on Object catch (error, stackTrace) {
+      if (!isClosed) addError(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> close() {
+    _typing?.cancel();
+    return super.close();
   }
 
   List<Track> _searchSaved() => [

@@ -9,7 +9,6 @@ import '../../../domain/models/track.dart';
 import '../../../routing/routes.dart';
 import '../../core/downloads/download_actions.dart';
 import '../../core/downloads/downloads_cubit.dart';
-import '../../core/theme/cover_palette.dart';
 import '../../core/theme/cover_theme.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_icon.dart';
@@ -31,12 +30,13 @@ class PlayerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final track = context.select((PlayerCubit cubit) => cubit.state.track);
     if (track == null) return const Redirect(to: Routes.home);
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: CoverTheme.overlayFor(track.cover),
-      child: CoverTheme(
-        style: track.cover,
+    return CoverTheme(
+      style: track.cover,
+      artworkUrl: track.artworkUrl,
+      builder: (context, palette) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: palette.overlay,
         child: Scaffold(
-          backgroundColor: CoverPalette.of(track.cover).background,
+          backgroundColor: palette.background,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -152,6 +152,7 @@ class _Artwork extends StatelessWidget {
       alignment: Alignment.topCenter,
       child: CoverArt(
         style: track.cover,
+        artworkUrl: track.artworkUrl,
         size: constraints.biggest.shortestSide,
         showBackground: false,
       ),

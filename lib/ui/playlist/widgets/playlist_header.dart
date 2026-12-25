@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../domain/models/playlist.dart';
-import '../../../routing/routes.dart';
 import '../../core/formatters.dart';
 import '../../core/theme/theme_context.dart';
-import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/cover_art.dart';
-import '../../core/widgets/round_icon_button.dart';
+import '../../core/widgets/page_back_button.dart';
 
 class PlaylistHeader extends StatelessWidget {
   const PlaylistHeader({required this.playlist, super.key});
@@ -19,20 +16,17 @@ class PlaylistHeader extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 18,
     children: [
-      Transform.translate(
-        offset: const Offset(-10, 0),
-        child: RoundIconButton(
-          icon: AppIcons.back,
-          label: 'Back to library',
-          iconSize: 24,
-          onPressed: () => context.go(Routes.library),
-        ),
-      ),
+      const PageBackButton(),
       Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: 16,
         children: [
-          CoverArt(style: playlist.cover, size: 132, radius: 8),
+          CoverArt(
+            style: playlist.cover,
+            artworkUrl: playlist.artworkUrl,
+            size: 132,
+            radius: 8,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

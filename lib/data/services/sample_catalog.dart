@@ -85,11 +85,21 @@ abstract final class SampleCatalog {
     longWayRound,
   ];
 
-  static const newReleases = [
-    saltOnTheWindow,
-    monsoonRadio,
-    slowFerry,
-    longWayRound,
+  static final newReleases = [
+    for (final track in const [
+      saltOnTheWindow,
+      monsoonRadio,
+      slowFerry,
+      longWayRound,
+    ])
+      Playlist(
+        id: 'single-${track.id}',
+        name: track.title,
+        description: 'Single • ${track.artist}',
+        cover: track.cover,
+        source: PlaylistSource.youtubeMusic,
+        entries: [PlaylistEntry(track: track)],
+      ),
   ];
   static const recentlyPlayed = [
     nightBus42,
@@ -100,10 +110,10 @@ abstract final class SampleCatalog {
   static const popular = [monsoonRadio, lowSun, slowFerry, saltOnTheWindow];
 
   static const moods = [
-    Mood(name: 'Night drive', cover: CoverStyle.storey),
-    Mood(name: 'Kitchen', cover: CoverStyle.record),
-    Mood(name: 'Rain', cover: CoverStyle.salt),
-    Mood(name: 'Focus', cover: CoverStyle.sunset),
+    Mood(id: 'night-drive', name: 'Night drive', cover: CoverStyle.storey),
+    Mood(id: 'kitchen', name: 'Kitchen', cover: CoverStyle.record),
+    Mood(id: 'rain', name: 'Rain', cover: CoverStyle.salt),
+    Mood(id: 'focus', name: 'Focus', cover: CoverStyle.sunset),
   ];
 
   static const curatedPlaylists = [

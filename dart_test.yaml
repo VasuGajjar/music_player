@@ -1,0 +1,5 @@
+tags:
+  # Talks to the real YouTube Music. Run with:
+  #   flutter test --tags live --run-skipped
+  live:
+    skip: "Needs the internet. Run with --tags live --run-skipped."

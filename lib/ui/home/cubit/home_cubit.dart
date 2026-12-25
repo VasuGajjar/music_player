@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../data/repositories/catalog_repository.dart';
 import '../../../data/repositories/download_repository.dart';
+import '../../../data/repositories/history_repository.dart';
 import '../../../data/repositories/library_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../domain/models/playlist.dart';
@@ -17,34 +18,47 @@ class HomeCubit extends WatchingCubit<HomeState> {
     required this._library,
     required this._downloads,
     required this._settings,
+    required this._history,
   }) : super(
          HomeState(
            offline: _settings.current.offline,
            playlists: _shortcuts(_library),
            saved: _saved(_downloads),
+           recentlyPlayed: _recent(_history),
          ),
        ) {
     watch(
-      [_library.changes, _downloads.changes, _settings.changes],
+      [
+        _library.changes,
+        _downloads.changes,
+        _settings.changes,
+        _history.changes,
+      ],
       () => emit(
         state.copyWith(
           offline: _settings.current.offline,
           playlists: _shortcuts(_library),
           saved: _saved(_downloads),
+          recentlyPlayed: _recent(_history),
         ),
       ),
     );
   }
 
   static const _maxShortcuts = 3;
+  static const _maxRecent = 10;
 
   final CatalogRepository _catalog;
   final LibraryRepository _library;
   final DownloadRepository _downloads;
   final SettingsRepository _settings;
+  final HistoryRepository _history;
 
   static List<Playlist> _shortcuts(LibraryRepository library) =>
       library.current.own.take(_maxShortcuts).toList();
+
+  static List<Track> _recent(HistoryRepository history) =>
+      history.current.take(_maxRecent).toList();
 
   static List<Track> _saved(DownloadRepository downloads) => [
     for (final download in downloads.current.values)
@@ -55,10 +69,9 @@ class HomeCubit extends WatchingCubit<HomeState> {
   Future<void> load() async {
     emit(state.copyWith(status: LoadStatus.loading));
     try {
-      final (newReleases, curated, recentlyPlayed) = await (
+      final (newReleases, curated) = await (
         _catalog.newReleases(),
         _catalog.curatedPlaylists(),
-        _catalog.recentlyPlayed(),
       ).wait;
       if (isClosed) return;
       emit(
@@ -66,7 +79,6 @@ class HomeCubit extends WatchingCubit<HomeState> {
           status: LoadStatus.ready,
           newReleases: newReleases,
           curated: curated,
-          recentlyPlayed: recentlyPlayed,
         ),
       );
     } on Object catch (error, stackTrace) {

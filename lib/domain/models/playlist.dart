@@ -40,12 +40,20 @@ class Playlist extends Equatable {
     this.source = PlaylistSource.own,
     this.friendsCanAdd = true,
     this.requiresSignIn = false,
+    this.description = '',
+    this.artworkUrl,
   });
 
   /// Unique and URL-safe: it is also the end of the share link.
   final String id;
   final String name;
+
+  /// Stands in for [artworkUrl] until it has loaded, or if there is none.
   final CoverStyle cover;
+  final String? artworkUrl;
+
+  /// What YouTube Music says about it, such as "Album • Daft Punk".
+  final String description;
   final List<PlaylistEntry> entries;
   final List<Member> members;
   final PlaylistSource source;
@@ -71,6 +79,8 @@ class Playlist extends Equatable {
     entries: entries ?? this.entries,
     members: members ?? this.members,
     source: source,
+    description: description,
+    artworkUrl: artworkUrl,
     friendsCanAdd: friendsCanAdd ?? this.friendsCanAdd,
     requiresSignIn: requiresSignIn ?? this.requiresSignIn,
   );
@@ -85,5 +95,18 @@ class Playlist extends Equatable {
     source,
     friendsCanAdd,
     requiresSignIn,
+    description,
+    artworkUrl,
   ];
+}
+
+/// Playlists that belong together, such as the kinds of jazz.
+class PlaylistShelf extends Equatable {
+  const PlaylistShelf({required this.title, required this.playlists});
+
+  final String title;
+  final List<Playlist> playlists;
+
+  @override
+  List<Object?> get props => [title, playlists];
 }

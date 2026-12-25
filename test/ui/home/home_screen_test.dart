@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/repositories/sample_catalog_repository.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
 import 'package:music_player/domain/models/library.dart';
-import 'package:music_player/domain/models/track.dart';
+import 'package:music_player/domain/models/playlist.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -11,7 +11,7 @@ class _FlakyCatalog extends SampleCatalogRepository {
   bool online = false;
 
   @override
-  Future<List<Track>> newReleases() async =>
+  Future<List<Playlist>> newReleases() async =>
       online ? super.newReleases() : throw Exception('no signal');
 }
 
@@ -68,13 +68,31 @@ void main() {
     expect(find.text('New on YouTube Music'), findsOneWidget);
   });
 
-  testWidgets('playing from a shelf queues that shelf', (tester) async {
+  testWidgets('a new release opens, and Back returns to Home', (tester) async {
     final app = await pumpApp(tester);
     await tester.tap(find.text('Monsoon Radio').first);
     await tester.pumpAndSettle();
+    expect(find.text('1 song, Single • Arun and the Tides'), findsOneWidget);
 
+    await tester.tap(find.byTooltip('Play playlist'));
+    await tester.pumpAndSettle();
     expect(app.playback.current.track, SampleCatalog.monsoonRadio);
-    expect(app.playback.current.queue, SampleCatalog.newReleases);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('New on YouTube Music'), findsOneWidget);
+  });
+
+  testWidgets('a song moves to the top of "Played recently" when played', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, recentlyPlayed: []);
+    await scrollTo(tester, find.text('Songs you play will show up here.'));
+
+    await app.playback.play(SampleCatalog.slowFerry);
+    await tester.pumpAndSettle();
+    expect(find.text('Songs you play will show up here.'), findsNothing);
+    expect(app.history.current, [SampleCatalog.slowFerry]);
   });
 
   testWidgets('tiles open saved songs and playlists', (tester) async {

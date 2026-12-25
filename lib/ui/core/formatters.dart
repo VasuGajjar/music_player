@@ -11,10 +11,12 @@ String formatDuration(Duration duration) {
 
 String songCount(int count) => count == 1 ? '1 song' : '$count songs';
 
-/// `5 songs, with Riya and Dev` or `4 songs, by YouTube Music`.
+/// `5 songs, with Riya and Dev`, `4 songs, by YouTube Music`, or
+/// `8 songs, Album • Daft Punk`.
 String playlistSubtitle(Playlist playlist) => [
   songCount(playlist.entries.length),
-  if (!playlist.isOwn) 'by YouTube Music',
+  if (!playlist.isOwn)
+    playlist.description.isEmpty ? 'by YouTube Music' : playlist.description,
   if (playlist.members.isNotEmpty)
     'with ${_joinNames([for (final m in playlist.members) m.name])}',
 ].join(', ');

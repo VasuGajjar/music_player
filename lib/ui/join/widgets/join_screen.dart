@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/models/playlist.dart';
 import '../../../routing/routes.dart';
-import '../../core/theme/cover_palette.dart';
 import '../../core/theme/cover_theme.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/cover_art.dart';
@@ -38,12 +37,13 @@ class _JoinView extends StatelessWidget {
   final Playlist playlist;
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: CoverTheme.overlayFor(playlist.cover),
-    child: CoverTheme(
-      style: playlist.cover,
+  Widget build(BuildContext context) => CoverTheme(
+    style: playlist.cover,
+    artworkUrl: playlist.artworkUrl,
+    builder: (context, palette) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: palette.overlay,
       child: Scaffold(
-        backgroundColor: CoverPalette.of(playlist.cover).background,
+        backgroundColor: palette.background,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
@@ -70,13 +70,11 @@ class _JoinView extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Builder(
-        builder: (context) => Text(
-          'Viber',
-          style: context.text.titleMedium!.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
+      Text(
+        'Viber',
+        style: context.text.titleMedium!.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
         ),
       ),
       Padding(
@@ -84,6 +82,7 @@ class _JoinView extends StatelessWidget {
         child: Center(
           child: CoverArt(
             style: playlist.cover,
+            artworkUrl: playlist.artworkUrl,
             size: min(300, height * 0.38),
             showBackground: false,
           ),

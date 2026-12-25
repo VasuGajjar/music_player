@@ -24,7 +24,12 @@ class PlaylistRow extends StatelessWidget {
       child: Row(
         spacing: 14,
         children: [
-          CoverArt(style: playlist.cover, size: 64, radius: 6),
+          CoverArt(
+            style: playlist.cover,
+            artworkUrl: playlist.artworkUrl,
+            size: 64,
+            radius: 6,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

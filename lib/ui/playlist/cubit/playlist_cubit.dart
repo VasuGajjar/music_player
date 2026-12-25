@@ -18,16 +18,20 @@ class PlaylistCubit extends WatchingCubit<PlaylistState> {
   final LibraryRepository _library;
   final CatalogRepository _catalog;
 
-  Playlist? _curated;
+  /// From the catalogue, if it isn't the user's own.
+  Playlist? _found;
 
   Future<void> load() async {
     _refresh();
     if (state.playlist != null) return;
+    emit(const PlaylistState());
     try {
-      final curated = await _catalog.curatedPlaylists();
-      _curated = curated.where((p) => p.id == id).firstOrNull;
+      _found = await _catalog.playlist(id);
     } on Object catch (error, stackTrace) {
-      if (!isClosed) addError(error, stackTrace);
+      if (isClosed) return;
+      addError(error, stackTrace);
+      emit(const PlaylistState(hasFailed: true));
+      return;
     }
     if (isClosed) return;
     _refresh();
@@ -52,9 +56,8 @@ class PlaylistCubit extends WatchingCubit<PlaylistState> {
     final library = _library.current;
     final added = library.added.where((p) => p.id == id).firstOrNull;
     // Keep an added playlist at hand, so it stays open after being taken out.
-    _curated ??= added;
-    final playlist =
-        library.own.where((p) => p.id == id).firstOrNull ?? _curated;
+    _found ??= added;
+    final playlist = library.own.where((p) => p.id == id).firstOrNull ?? _found;
     if (playlist == null) return;
     emit(PlaylistState(playlist: playlist, isAdded: added != null));
   }

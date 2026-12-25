@@ -26,17 +26,25 @@ class ShortcutTiles extends StatelessWidget {
       for (final playlist in playlists)
         _Tile(
           cover: playlist.cover,
+          artworkUrl: playlist.artworkUrl,
           name: playlist.name,
-          onTap: () => context.go(Routes.playlist(playlist.id)),
+          onTap: () =>
+              context.go(Routes.playlist(playlist.id, under: Routes.home)),
         ),
     ],
   );
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.cover, required this.name, required this.onTap});
+  const _Tile({
+    required this.cover,
+    required this.name,
+    required this.onTap,
+    this.artworkUrl,
+  });
 
   final CoverStyle cover;
+  final String? artworkUrl;
   final String name;
   final VoidCallback onTap;
 
@@ -50,7 +58,7 @@ class _Tile extends StatelessWidget {
       child: Row(
         spacing: 10,
         children: [
-          CoverArt(style: cover, size: 56),
+          CoverArt(style: cover, artworkUrl: artworkUrl, size: 56),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(right: 8),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/join/widgets/join_screen.dart';
 import '../ui/library/widgets/library_screen.dart';
+import '../ui/mood/widgets/mood_screen.dart';
 import '../ui/player/widgets/player_screen.dart';
 import '../ui/playlist/widgets/playlist_screen.dart';
 import '../ui/search/widgets/search_screen.dart';
@@ -32,6 +33,7 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
               path: Routes.home,
               pageBuilder: (context, state) =>
                   MaterialPage(key: state.pageKey, child: const HomeScreen()),
+              routes: [_playlistRoute()],
             ),
           ],
         ),
@@ -41,6 +43,19 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
               path: Routes.search,
               pageBuilder: (context, state) =>
                   MaterialPage(key: state.pageKey, child: const SearchScreen()),
+              routes: [
+                GoRoute(
+                  path: 'mood/:mood',
+                  pageBuilder: (context, state) => MaterialPage(
+                    key: state.pageKey,
+                    child: MoodScreen(
+                      id: state.pathParameters['mood']!,
+                      name: state.uri.queryParameters[Routes.nameParam] ?? '',
+                    ),
+                  ),
+                  routes: [_playlistRoute()],
+                ),
+              ],
             ),
           ],
         ),
@@ -56,15 +71,7 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
                       Routes.showSaved,
                 ),
               ),
-              routes: [
-                GoRoute(
-                  path: 'playlist/:id',
-                  pageBuilder: (context, state) => MaterialPage(
-                    key: state.pageKey,
-                    child: PlaylistScreen(id: state.pathParameters['id']!),
-                  ),
-                ),
-              ],
+              routes: [_playlistRoute()],
             ),
           ],
         ),
@@ -87,6 +94,15 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
       ),
     ),
   ],
+);
+
+/// Under every page that lists playlists, so Back returns to that page.
+GoRoute _playlistRoute() => GoRoute(
+  path: 'playlist/:id',
+  pageBuilder: (context, state) => MaterialPage(
+    key: state.pageKey,
+    child: PlaylistScreen(id: state.pathParameters['id']!),
+  ),
 );
 
 Widget _slideUp(

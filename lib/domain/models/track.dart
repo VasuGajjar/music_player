@@ -10,6 +10,8 @@ class Track extends Equatable {
     required this.cover,
     this.length,
     this.mood = '',
+    this.artworkUrl,
+    this.isVideo = false,
   });
 
   final String id;
@@ -19,12 +21,27 @@ class Track extends Equatable {
   /// Null when the list it came from didn't say.
   final Duration? length;
   final String mood;
+
+  /// Stands in for [artworkUrl] until it has loaded, or if there is none.
   final CoverStyle cover;
+  final String? artworkUrl;
+
+  /// Whether this is a music video, whose sound may differ from the song's.
+  final bool isVideo;
 
   /// Whether [query] appears in the title, artist or mood.
   bool matches(String query) =>
       '$title $artist $mood'.toLowerCase().contains(query.trim().toLowerCase());
 
   @override
-  List<Object?> get props => [id, title, artist, length, mood, cover];
+  List<Object?> get props => [
+    id,
+    title,
+    artist,
+    length,
+    mood,
+    cover,
+    artworkUrl,
+    isVideo,
+  ];
 }

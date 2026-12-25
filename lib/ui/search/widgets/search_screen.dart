@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../routing/routes.dart';
 import '../../core/load_status.dart';
 import '../../core/widgets/load_message.dart';
 import '../../core/widgets/screen_header.dart';
@@ -37,7 +39,7 @@ class _SearchViewState extends State<_SearchView> {
   @override
   void initState() {
     super.initState();
-    // Typing, picking a mood and clearing all go through the field.
+    // Typing and clearing both go through the field.
     _controller.addListener(
       () => context.read<SearchCubit>().search(_controller.text),
     );
@@ -60,12 +62,12 @@ class _SearchViewState extends State<_SearchView> {
           bottom: state.hasQuery ? 24 : 20,
           child: SearchField(controller: _controller),
         ),
-        if (!state.hasQuery)
+        if (!state.hasQuery && !state.offline && state.moods.isNotEmpty)
           ScreenSection(
             bottom: 24,
             child: MoodGrid(
-              moods: cubit.moods,
-              onPick: (mood) => _controller.text = mood.name,
+              moods: state.moods,
+              onPick: (mood) => context.go(Routes.mood(mood)),
             ),
           ),
         switch (state.status) {
@@ -89,7 +91,9 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   static String _emptyText(SearchState state) {
-    if (!state.offline) return 'No songs match. Try an artist, like Mira Vale.';
+    if (!state.offline) {
+      return 'No songs match. Try another spelling, or an artist.';
+    }
     return state.hasQuery
         ? 'No saved songs match. Go online to search everything.'
         : 'Nothing saved yet. Go online and save a few songs.';

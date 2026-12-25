@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/repositories/sample_catalog_repository.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
+import 'package:music_player/domain/models/mood.dart';
 import 'package:music_player/domain/models/track.dart';
 
 import '../../helpers/pump_app.dart';
@@ -25,6 +26,11 @@ class _FlakyCatalog extends SampleCatalogRepository {
       online ? super.search(query) : throw Exception('no signal');
 }
 
+class _NoMoods extends SampleCatalogRepository {
+  @override
+  Future<List<Mood>> moods() async => throw Exception('no signal');
+}
+
 Future<void> _type(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
   await tester.pumpAndSettle();
@@ -39,18 +45,47 @@ void main() {
     expect(find.text('Low Sun'), findsOneWidget);
   });
 
-  testWidgets('a mood fills the field and finds its songs', (tester) async {
+  testWidgets('a mood opens its playlists, and Back returns', (tester) async {
     await pumpApp(tester, location: '/search');
     await tester.tap(find.text('Rain'));
     await tester.pumpAndSettle();
+    expect(find.text('Rain'), findsOneWidget);
+    expect(find.text('Made for this'), findsOneWidget);
 
-    expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      'Rain',
-    );
-    expect(find.text('Songs'), findsOneWidget);
-    expect(find.text('Monsoon Radio'), findsOneWidget);
-    expect(find.text('Low Sun'), findsNothing);
+    await tester.tap(find.text('Monsoon evenings'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 songs, by YouTube Music'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Made for this'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Popular right now'), findsOneWidget);
+  });
+
+  testWidgets('waits for a pause in the typing before it searches', (
+    tester,
+  ) async {
+    final catalog = _SlowCatalog();
+    await pumpApp(tester, location: '/search', catalog: catalog);
+    for (final text in ['s', 'sl', 'slo', 'slow']) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(catalog.pending, isEmpty);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(catalog.pending.keys, ['slow']);
+    catalog.pending['slow']!.complete([]);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('works without moods when they fail to load', (tester) async {
+    await pumpApp(tester, location: '/search', catalog: _NoMoods());
+
+    expect(find.text('Night drive'), findsNothing);
+    expect(find.text('Popular right now'), findsOneWidget);
   });
 
   testWidgets('Clear brings the moods back', (tester) async {
@@ -65,12 +100,12 @@ void main() {
     expect(find.text('Clear'), findsNothing);
   });
 
-  testWidgets('no match suggests an artist', (tester) async {
+  testWidgets('no match says what to try', (tester) async {
     await pumpApp(tester, location: '/search');
     await _type(tester, 'zzz');
 
     expect(
-      find.text('No songs match. Try an artist, like Mira Vale.'),
+      find.text('No songs match. Try another spelling, or an artist.'),
       findsOneWidget,
     );
   });
@@ -79,9 +114,9 @@ void main() {
     final catalog = _SlowCatalog();
     await pumpApp(tester, location: '/search', catalog: catalog);
     await tester.enterText(find.byType(TextField), 'low');
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.enterText(find.byType(TextField), 'ferry');
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     catalog.pending['ferry']!.complete([SampleCatalog.slowFerry]);
     await tester.pumpAndSettle();

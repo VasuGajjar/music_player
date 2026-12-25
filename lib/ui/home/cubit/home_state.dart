@@ -5,10 +5,10 @@ class HomeState extends Equatable {
     required this.offline,
     required this.playlists,
     required this.saved,
+    required this.recentlyPlayed,
     this.status = LoadStatus.loading,
     this.newReleases = const [],
     this.curated = const [],
-    this.recentlyPlayed = const [],
   });
 
   final bool offline;
@@ -19,18 +19,21 @@ class HomeState extends Equatable {
   /// Songs that can play offline.
   final List<Track> saved;
 
+  final List<Track> recentlyPlayed;
+
   /// How loading the lists below is going. They come from the network.
   final LoadStatus status;
-  final List<Track> newReleases;
+
+  /// Albums and singles.
+  final List<Playlist> newReleases;
   final List<Playlist> curated;
-  final List<Track> recentlyPlayed;
 
   HomeState copyWith({
     bool? offline,
     List<Playlist>? playlists,
     List<Track>? saved,
     LoadStatus? status,
-    List<Track>? newReleases,
+    List<Playlist>? newReleases,
     List<Playlist>? curated,
     List<Track>? recentlyPlayed,
   }) => HomeState(

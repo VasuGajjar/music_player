@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../domain/models/playlist.dart';
 import '../../../routing/routes.dart';
-import '../../core/theme/cover_palette.dart';
+import '../../core/theme/cover_theme.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/toast/toast_cubit.dart';
 import '../../core/widgets/labelled_text_field.dart';
@@ -49,7 +49,7 @@ class _JoinFormState extends State<JoinForm> {
   @override
   Widget build(BuildContext context) {
     final playlist = widget.playlist;
-    final palette = CoverPalette.of(playlist.cover);
+    final palette = CoverTheme.of(context);
     final medium = context.text.bodyMedium!.copyWith(
       fontWeight: FontWeight.w500,
     );

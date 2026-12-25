@@ -1,10 +1,21 @@
-import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../domain/models/cover_style.dart';
 
 /// The colours a cover lends to the screens built around it.
+@immutable
 class CoverPalette {
   const CoverPalette._(this.background, this.ink);
+
+  /// Drawn from a picture, dark enough to sit in a dark app.
+  static Future<CoverPalette> from(ImageProvider picture) async {
+    final scheme = await ColorScheme.fromImageProvider(
+      provider: picture,
+      brightness: Brightness.dark,
+    );
+    return CoverPalette._(scheme.primaryContainer, scheme.onPrimaryContainer);
+  }
 
   factory CoverPalette.of(CoverStyle style) => switch (style) {
     .lanterns => const CoverPalette._(Color(0xFFF2B441), Color(0xFF1A1208)),
@@ -21,4 +32,10 @@ class CoverPalette {
 
   /// Text and icons on [background].
   final Color ink;
+
+  /// Status bar icons that stand out against [background].
+  SystemUiOverlayStyle get overlay =>
+      ThemeData.estimateBrightnessForColor(background) == Brightness.light
+      ? SystemUiOverlayStyle.dark
+      : SystemUiOverlayStyle.light;
 }

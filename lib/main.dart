@@ -8,5 +8,5 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Phones only: large screens may ignore this, so layouts still adapt.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(ViberApp(dependencies: Dependencies.sample()));
+  runApp(ViberApp(dependencies: await Dependencies.live()));
 }

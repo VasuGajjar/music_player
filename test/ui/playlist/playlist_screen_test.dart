@@ -1,13 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_player/data/repositories/sample_catalog_repository.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
+import 'package:music_player/domain/models/cover_style.dart';
 import 'package:music_player/domain/models/library.dart';
+import 'package:music_player/domain/models/playlist.dart';
+import 'package:music_player/domain/models/track.dart';
 
 import '../../helpers/pump_app.dart';
 
 const _lateDrive = '/library/playlist/late-drive';
 const _youTube = '/library/playlist/yt-monsoon-evenings';
+
+/// A YouTube Music playlist, as the catalogue hands it over.
+class _MixedCatalog extends SampleCatalogRepository {
+  const _MixedCatalog();
+
+  @override
+  Future<Playlist?> playlist(String id) async => const Playlist(
+    id: 'mixed',
+    name: 'Mixed',
+    cover: CoverStyle.bus,
+    source: PlaylistSource.youtubeMusic,
+    entries: [
+      PlaylistEntry(track: SampleCatalog.lowSun),
+      PlaylistEntry(
+        track: Track(
+          id: 'live',
+          title: 'Live at Dawn',
+          artist: 'Mira Vale',
+          cover: CoverStyle.salt,
+          isVideo: true,
+        ),
+      ),
+    ],
+  );
+}
+
+class _FlakyCatalog extends SampleCatalogRepository {
+  bool online = false;
+
+  @override
+  Future<Playlist?> playlist(String id) async =>
+      online ? super.playlist(id) : throw Exception('no signal');
+}
 
 void main() {
   testWidgets('shows who added each song', (tester) async {
@@ -37,7 +74,7 @@ void main() {
     expect(find.text('Added to your library'), findsOneWidget);
     await dismissToast(tester);
 
-    await tester.tap(find.byTooltip('Back to library'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('4 songs, by YouTube Music'), findsOneWidget);
   });
@@ -114,6 +151,51 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('lists videos below the songs, and plays in that order', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      location: '/library/playlist/mixed',
+      catalog: const _MixedCatalog(),
+    );
+    final song = tester.getTopLeft(find.text('Low Sun')).dy;
+    final heading = tester.getTopLeft(find.text('Videos')).dy;
+    final video = tester.getTopLeft(find.text('Live at Dawn')).dy;
+    expect(song, lessThan(heading));
+    expect(heading, lessThan(video));
+
+    await tester.tap(find.text('Low Sun'));
+    await tester.pumpAndSettle();
+    expect(app.playback.current.queue.map((t) => t.id), ['low-sun', 'live']);
+  });
+
+  testWidgets('a playlist without videos has no such heading', (tester) async {
+    await pumpApp(tester, location: _youTube);
+    expect(find.text('Videos'), findsNothing);
+  });
+
+  testWidgets('a playlist that fails to load stays, and can be retried', (
+    tester,
+  ) async {
+    final catalog = _FlakyCatalog();
+    await pumpApp(tester, location: _youTube, catalog: catalog);
+    expect(find.text("Couldn't load music."), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
+
+    catalog.online = true;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Monsoon evenings'), findsOneWidget);
+  });
+
+  testWidgets('a playlist that does not exist leads to the library', (
+    tester,
+  ) async {
+    await pumpApp(tester, location: '/library/playlist/nothing');
+    expect(find.text('Kitchen Sunday'), findsOneWidget);
   });
 
   group('Share', () {

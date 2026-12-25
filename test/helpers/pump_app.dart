@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/app.dart';
 import 'package:music_player/config/dependencies.dart';
 import 'package:music_player/data/repositories/catalog_repository.dart';
+import 'package:music_player/data/repositories/in_memory_history_repository.dart';
 import 'package:music_player/data/repositories/in_memory_library_repository.dart';
 import 'package:music_player/data/repositories/in_memory_session_repository.dart';
 import 'package:music_player/data/repositories/in_memory_settings_repository.dart';
@@ -16,6 +17,7 @@ import 'package:music_player/domain/models/download.dart';
 import 'package:music_player/domain/models/library.dart';
 import 'package:music_player/domain/models/playback_state.dart';
 import 'package:music_player/domain/models/settings.dart';
+import 'package:music_player/domain/models/track.dart';
 import 'package:music_player/routing/routes.dart';
 
 const designSize = Size(390, 844);
@@ -42,6 +44,7 @@ Future<Dependencies> pumpApp(
   CatalogRepository catalog = const SampleCatalogRepository(),
   PlaybackState playback = SampleCatalog.playback,
   AudioEngine? engine,
+  List<Track>? recentlyPlayed,
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -57,6 +60,9 @@ Future<Dependencies> pumpApp(
     settings,
     seed: downloads ?? finishedDownloads,
   );
+  final history = InMemoryHistoryRepository(
+    recentlyPlayed ?? SampleCatalog.recentlyPlayed,
+  );
   final dependencies = Dependencies(
     catalog: catalog,
     settings: settings,
@@ -64,11 +70,13 @@ Future<Dependencies> pumpApp(
       SampleCatalog.session.copyWith(signedIn: signedIn),
     ),
     library: InMemoryLibraryRepository(library ?? SampleCatalog.library),
+    history: history,
     downloads: downloadRepository,
     playback: PlaybackRepository(
       engine ?? SimulatedAudioEngine(),
       downloadRepository,
       settings,
+      history,
       initial: playback,
     ),
   );

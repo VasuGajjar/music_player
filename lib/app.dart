@@ -50,6 +50,7 @@ class _ViberAppState extends State<ViberApp> {
         RepositoryProvider.value(value: d.settings),
         RepositoryProvider.value(value: d.session),
         RepositoryProvider.value(value: d.library),
+        RepositoryProvider.value(value: d.history),
         RepositoryProvider.value(value: d.downloads),
         RepositoryProvider.value(value: d.playback),
       ],
