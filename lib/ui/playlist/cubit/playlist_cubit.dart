@@ -1,0 +1,61 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../data/repositories/catalog_repository.dart';
+import '../../../data/repositories/library_repository.dart';
+import '../../../domain/models/playlist.dart';
+import '../../core/cubit/watching_cubit.dart';
+
+part 'playlist_state.dart';
+
+/// One playlist, whether it is the user's own or YouTube Music's.
+class PlaylistCubit extends WatchingCubit<PlaylistState> {
+  PlaylistCubit(this.id, {required this._library, required this._catalog})
+    : super(const PlaylistState()) {
+    watch([_library.changes], _refresh);
+  }
+
+  final String id;
+  final LibraryRepository _library;
+  final CatalogRepository _catalog;
+
+  Playlist? _curated;
+
+  Future<void> load() async {
+    _refresh();
+    if (state.playlist != null) return;
+    try {
+      final curated = await _catalog.curatedPlaylists();
+      _curated = curated.where((p) => p.id == id).firstOrNull;
+    } on Object catch (error, stackTrace) {
+      if (!isClosed) addError(error, stackTrace);
+    }
+    if (isClosed) return;
+    _refresh();
+    if (state.playlist == null) emit(const PlaylistState(isMissing: true));
+  }
+
+  /// Adds a YouTube Music playlist to the library or takes it out. Returns
+  /// whether it is there now.
+  Future<bool> toggleAdded() async {
+    final added = !state.isAdded;
+    await _library.setAdded(state.playlist!, added: added);
+    return added;
+  }
+
+  Future<void> setFriendsCanAdd(bool value) =>
+      _library.updateSharing(id, friendsCanAdd: value);
+
+  Future<void> setRequiresSignIn(bool value) =>
+      _library.updateSharing(id, requiresSignIn: value);
+
+  void _refresh() {
+    final library = _library.current;
+    final added = library.added.where((p) => p.id == id).firstOrNull;
+    // Keep an added playlist at hand, so it stays open after being taken out.
+    _curated ??= added;
+    final playlist =
+        library.own.where((p) => p.id == id).firstOrNull ?? _curated;
+    if (playlist == null) return;
+    emit(PlaylistState(playlist: playlist, isAdded: added != null));
+  }
+}

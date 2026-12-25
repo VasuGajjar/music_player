@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Viber</title>
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="244.48" y1="8.87" x2="780.78" y2="1017.5">
+      <stop offset="0" stop-color="#FEFAF7"/>
+      <stop offset="0.5" stop-color="#F5EDE6"/>
+      <stop offset="1" stop-color="#E8E0D6"/>
+    </linearGradient>
+    <linearGradient id="note" gradientUnits="userSpaceOnUse" x1="401.26" y1="359.58" x2="633.54" y2="679.29">
+      <stop offset="0" stop-color="#FF882C"/>
+      <stop offset="0.25" stop-color="#FE6E31"/>
+      <stop offset="0.5" stop-color="#FE593C"/>
+      <stop offset="0.75" stop-color="#F7364E"/>
+      <stop offset="1" stop-color="#EB1D60"/>
+    </linearGradient>
+    <linearGradient id="b1" gradientUnits="userSpaceOnUse" x1="256.71" y1="418.33" x2="445.18" y2="398.52">
+      <stop offset="0" stop-color="#FEBA15"/>
+      <stop offset="0.5" stop-color="#FD9C19"/>
+      <stop offset="1" stop-color="#FE762A"/>
+    </linearGradient>
+    <linearGradient id="b2" gradientUnits="userSpaceOnUse" x1="159.69" y1="520.03" x2="393.17" y2="497.14">
+      <stop offset="0" stop-color="#FEBA16"/>
+      <stop offset="0.5" stop-color="#FD9421"/>
+      <stop offset="1" stop-color="#FE603D"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <path fill="url(#note)" d="M526.84,572.45 L529.54,269.11 C529.74,246.71 547.89,226.93 569.48,226.74 C585.14,226.6 594.34,235 598.63,237.8 L836.13,392.71 C854.43,404.66 870.4,429.96 870.4,454.52 C870.4,481.77 853.96,507 838.28,518.48 L700.38,619.41 C691.23,626.11 680.44,625.64 674.2,620.49 C668.99,616.2 668.01,602.82 672.58,596.47 L740.59,502.01 C753.99,483.4 744.13,471.6 735.46,466.12 L602.41,381.92 C597.62,378.89 593.5,383 593.5,386.78 L593.5,655.58 C593.5,737.89 525.49,797.53 441.83,797.53 C366.27,797.53 317.96,748.68 317.96,683.64 C317.96,610.24 392.71,558.69 455.87,558.69 C488.52,558.69 503.63,563.55 526.84,572.45 Z"/>
+  <path fill="none" stroke="url(#b1)" stroke-width="37.78" stroke-linecap="round" d="M269.38,417 L432.66,399.46"/>
+  <path fill="none" stroke="url(#b2)" stroke-width="37.78" stroke-linecap="round" d="M172.76,518.75 L380.84,498.51"/>
+</svg>

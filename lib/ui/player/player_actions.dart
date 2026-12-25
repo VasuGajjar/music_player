@@ -1,0 +1,39 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../domain/models/track.dart';
+import '../core/toast/toast_cubit.dart';
+import 'cubit/player_cubit.dart';
+
+const _notSaved = "That song isn't saved on this phone.";
+
+/// Playing, with the messages that go with it.
+extension PlayerActions on BuildContext {
+  Future<void> playSong(
+    Track track, {
+    List<Track>? queue,
+    String? sourcePlaylistId,
+  }) async {
+    final toast = read<ToastCubit>();
+    final played = await read<PlayerCubit>().play(
+      track,
+      queue: queue,
+      sourcePlaylistId: sourcePlaylistId,
+    );
+    if (!played) toast.show(_notSaved);
+  }
+
+  Future<void> playSongs(List<Track> tracks, {String? sourcePlaylistId}) async {
+    final toast = read<ToastCubit>();
+    final played = await read<PlayerCubit>().playAll(
+      tracks,
+      sourcePlaylistId: sourcePlaylistId,
+    );
+    if (!played) toast.show('Nothing to play yet');
+  }
+
+  Future<void> togglePlayback() async {
+    final toast = read<ToastCubit>();
+    if (!await read<PlayerCubit>().toggle()) toast.show(_notSaved);
+  }
+}
