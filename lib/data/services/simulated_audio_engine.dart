@@ -21,11 +21,27 @@ class SimulatedAudioEngine implements AudioEngine {
   Stream<void> get completed => _completed.stream;
 
   @override
-  Future<void> load(Track track, {Duration position = Duration.zero}) async {
+  Stream<bool> get playingChanged => const Stream.empty();
+
+  @override
+  Stream<bool> get buffering => const Stream.empty();
+
+  @override
+  Stream<Object> get failures => const Stream.empty();
+
+  @override
+  Future<Duration?> load(
+    Track track, {
+    Duration position = Duration.zero,
+  }) async {
     _timer?.cancel();
-    _length = track.length;
+    _length = track.length ?? Duration.zero;
     _elapsed = position;
+    return track.length;
   }
+
+  @override
+  Future<void> preload(Track track) async {}
 
   @override
   Future<void> play() async {

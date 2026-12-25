@@ -15,6 +15,7 @@ class RoundIconButton extends StatelessWidget {
     this.background,
     this.foreground,
     this.selected,
+    this.busy = false,
   });
 
   final AppIcons icon;
@@ -32,6 +33,9 @@ class RoundIconButton extends StatelessWidget {
   /// Set for buttons that switch something, so screen readers say its state.
   final bool? selected;
 
+  /// Draws a turning ring around the icon.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     final color = foreground ?? IconTheme.of(context).color!;
@@ -48,7 +52,22 @@ class RoundIconButton extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         visualDensity: VisualDensity.standard,
       ),
-      icon: AppIcon(icon, size: iconSize, color: color),
+      icon: busy
+          ? Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.square(
+                  dimension: size - 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: color,
+                    semanticsLabel: 'Loading',
+                  ),
+                ),
+                AppIcon(icon, size: iconSize, color: color),
+              ],
+            )
+          : AppIcon(icon, size: iconSize, color: color),
     );
   }
 }

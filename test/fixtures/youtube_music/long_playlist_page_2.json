@@ -1,0 +1,451 @@
+{
+ "onResponseReceivedActions": [
+  {
+   "appendContinuationItemsAction": {
+    "continuationItems": [
+     {
+      "musicResponsiveListItemRenderer": {
+       "thumbnail": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://yt3.googleusercontent.com/JpvXRW-88oI9WE4B3J-52kYrOEu_xYVId6JflBAHWx-P409AXtne3jRGOtni5XYTajmZGpJOjlLREBZrtQ=w60-h60-l90-rj",
+            "width": 60,
+            "height": 60
+           },
+           {
+            "url": "https://yt3.googleusercontent.com/JpvXRW-88oI9WE4B3J-52kYrOEu_xYVId6JflBAHWx-P409AXtne3jRGOtni5XYTajmZGpJOjlLREBZrtQ=w120-h120-l90-rj",
+            "width": 120,
+            "height": 120
+           }
+          ]
+         }
+        }
+       },
+       "flexColumns": [
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "You Oughta Know",
+             "navigationEndpoint": {
+              "watchEndpoint": {
+               "videoId": "NCwsIVpUqd8",
+               "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+               "params": "ogMLaVdGRTFwZWtXeUk%3D",
+               "playerParams": "iAQB8AUB",
+               "watchEndpointMusicSupportedConfigs": {
+                "watchEndpointMusicConfig": {
+                 "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Alanis Morissette",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "UCQJ_cMKQI5q_6LDbLgTPnwg",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Jagged Little Pill (Collector's Edition)",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "MPREb_nrQcRVUQZkn",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "fixedColumns": [
+        {
+         "musicResponsiveListItemFixedColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "4:10"
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "playlistItemData": {
+        "playlistSetVideoId": "780605BC69C6C250",
+        "videoId": "NCwsIVpUqd8",
+        "voteSortValue": 1709744454
+       }
+      }
+     },
+     {
+      "musicResponsiveListItemRenderer": {
+       "thumbnail": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://yt3.googleusercontent.com/oQcG15Ql4bueUGNCepNLpEfYvDFLYiVox4F6lVPRmn75WeqzSA-HdM08HWxtGCkGjhUYZ2jzAm6ESGJn=w60-h60-l90-rj",
+            "width": 60,
+            "height": 60
+           },
+           {
+            "url": "https://yt3.googleusercontent.com/oQcG15Ql4bueUGNCepNLpEfYvDFLYiVox4F6lVPRmn75WeqzSA-HdM08HWxtGCkGjhUYZ2jzAm6ESGJn=w120-h120-l90-rj",
+            "width": 120,
+            "height": 120
+           }
+          ]
+         }
+        }
+       },
+       "flexColumns": [
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "I Want You Back",
+             "navigationEndpoint": {
+              "watchEndpoint": {
+               "videoId": "UvynvnxZJ3Q",
+               "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+               "playerParams": "iAQB8AUB",
+               "watchEndpointMusicSupportedConfigs": {
+                "watchEndpointMusicConfig": {
+                 "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Jackson 5",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "UCimf1nPr_Wc0ddnienWKGdg",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Diana Ross Presents The Jackson 5",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "MPREb_cupPZfBlA5H",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "fixedColumns": [
+        {
+         "musicResponsiveListItemFixedColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "2:57"
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "playlistItemData": {
+        "playlistSetVideoId": "4949B9D0837AA5B0",
+        "videoId": "UvynvnxZJ3Q",
+        "voteSortValue": 1709744456
+       }
+      }
+     },
+     {
+      "musicResponsiveListItemRenderer": {
+       "thumbnail": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://yt3.googleusercontent.com/HzN_mrFV0Q0B6aH5Bcdg3GyFy4aLjHww47Zyso-3n0GwDVzFIusy4cNHtGNYbTKkPYVxD48RxWVthiw=w60-h60-l90-rj",
+            "width": 60,
+            "height": 60
+           },
+           {
+            "url": "https://yt3.googleusercontent.com/HzN_mrFV0Q0B6aH5Bcdg3GyFy4aLjHww47Zyso-3n0GwDVzFIusy4cNHtGNYbTKkPYVxD48RxWVthiw=w120-h120-l90-rj",
+            "width": 120,
+            "height": 120
+           }
+          ]
+         }
+        }
+       },
+       "flexColumns": [
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Life On Mars?",
+             "navigationEndpoint": {
+              "watchEndpoint": {
+               "videoId": "4ZKqbPZ6tug",
+               "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+               "playerParams": "iAQB8AUB",
+               "watchEndpointMusicSupportedConfigs": {
+                "watchEndpointMusicConfig": {
+                 "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "David Bowie",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "UCvY1eVE6lTebXsdFbbXUtkQ",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Licorice Pizza (Original Motion Picture Soundtrack)",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "MPREb_z4N5npzC8Gn",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "fixedColumns": [
+        {
+         "musicResponsiveListItemFixedColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "3:53"
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "playlistItemData": {
+        "playlistSetVideoId": "BC50DB7391B7A3A4",
+        "videoId": "4ZKqbPZ6tug",
+        "voteSortValue": 1709744459
+       }
+      }
+     },
+     {
+      "musicResponsiveListItemRenderer": {
+       "thumbnail": {
+        "musicThumbnailRenderer": {
+         "thumbnail": {
+          "thumbnails": [
+           {
+            "url": "https://yt3.googleusercontent.com/nJWicEbspd8mj9y9tZZlbGh_cHkTP75PrrL6OK-WHl1_TjYcXY7A_QWEVNkvebChRcoV_z-5_2QocliF=w60-h60-l90-rj",
+            "width": 60,
+            "height": 60
+           },
+           {
+            "url": "https://yt3.googleusercontent.com/nJWicEbspd8mj9y9tZZlbGh_cHkTP75PrrL6OK-WHl1_TjYcXY7A_QWEVNkvebChRcoV_z-5_2QocliF=w120-h120-l90-rj",
+            "width": 120,
+            "height": 120
+           }
+          ]
+         }
+        }
+       },
+       "flexColumns": [
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Sympathy For The Devil",
+             "navigationEndpoint": {
+              "watchEndpoint": {
+               "videoId": "T8wiV29Znxg",
+               "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+               "playerParams": "iAQB8AUB",
+               "watchEndpointMusicSupportedConfigs": {
+                "watchEndpointMusicConfig": {
+                 "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "The Rolling Stones",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "UCNYhhkQqeFLUc-YEDcLpSYQ",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "musicResponsiveListItemFlexColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Sympathy For The Devil Remix",
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "MPREb_iTdLryJMNHY",
+               "browseEndpointContextSupportedConfigs": {
+                "browseEndpointContextMusicConfig": {
+                 "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                }
+               }
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "fixedColumns": [
+        {
+         "musicResponsiveListItemFixedColumnRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "6:18"
+            }
+           ]
+          }
+         }
+        }
+       ],
+       "playlistItemData": {
+        "playlistSetVideoId": "296FE3DCFF5C9D80",
+        "videoId": "T8wiV29Znxg",
+        "voteSortValue": 1709744461
+       }
+      }
+     },
+     {
+      "continuationItemRenderer": {
+       "trigger": "CONTINUATION_TRIGGER_ON_ITEM_PRESCAN_VISIBLE",
+       "continuationEndpoint": {
+        "continuationCommand": {
+         "token": "4qmFsgKFARIkVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzGjhlaDlRVkRwRFRXZENTV2hCTTA5VVVYaFNSR1JGVG10UmQwNUZXa2ROYTFGNWtnRURDTG9FOEFFQZoCIlBMZ1ZMUWdtNGxrQU5rd0xuSVlaaXdmNm8yaktJYzVUaDM%3D",
+         "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+        }
+       }
+      }
+     }
+    ],
+    "targetId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3"
+   }
+  }
+ ]
+}

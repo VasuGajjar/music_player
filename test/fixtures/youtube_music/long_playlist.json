@@ -1,0 +1,758 @@
+{
+ "contents": {
+  "twoColumnBrowseResultsRenderer": {
+   "secondaryContents": {
+    "sectionListRenderer": {
+     "contents": [
+      {
+       "musicPlaylistShelfRenderer": {
+        "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+        "header": {
+         "musicSideAlignedItemRenderer": {
+          "startItems": [
+           {
+            "sortFilterSubMenuRenderer": {
+             "subMenuItems": [
+              {
+               "title": "Top voted",
+               "selected": false,
+               "navigationEndpoint": {
+                "executeEntityCommand": {
+                 "commandEntityKey": "ElNtdXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlfVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzX1RPUF9WT1RFRCDxAigB"
+                }
+               }
+              },
+              {
+               "title": "Default ordering",
+               "selected": true,
+               "navigationEndpoint": {
+                "executeEntityCommand": {
+                 "commandEntityKey": "ElFtdXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlfVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzX05PX1NPUlQg8QIoAQ%3D%3D"
+                }
+               }
+              },
+              {
+               "title": "Newest first",
+               "selected": false,
+               "navigationEndpoint": {
+                "executeEntityCommand": {
+                 "commandEntityKey": "ElZtdXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlfVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzX05FV0VTVF9BRERFRCDxAigB"
+                }
+               }
+              },
+              {
+               "title": "Oldest first",
+               "selected": false,
+               "navigationEndpoint": {
+                "executeEntityCommand": {
+                 "commandEntityKey": "ElZtdXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlfVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzX09MREVTVF9BRERFRCDxAigB"
+                }
+               }
+              },
+              {
+               "title": "Title",
+               "selected": false,
+               "navigationEndpoint": {
+                "executeEntityCommand": {
+                 "commandEntityKey": "ElNtdXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlfVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzX0FfWl9USVRMRSDxAigB"
+                }
+               }
+              },
+              {
+               "title": "Artist",
+               "selected": false,
+               "navigationEndpoint": {
+                "executeEntityCommand": {
+                 "commandEntityKey": "ElRtdXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlfVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzX0FfWl9BUlRJU1Qg8QIoAQ%3D%3D"
+                }
+               }
+              },
+              {
+               "title": "Album",
+               "selected": false,
+               "navigationEndpoint": {
+                "executeEntityCommand": {
+                 "commandEntityKey": "ElVtdXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlfVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzX0FfWl9SRUxFQVNFIPECKAE%3D"
+                }
+               }
+              }
+             ],
+             "title": "Sort",
+             "icon": {
+              "iconType": "SORT"
+             }
+            }
+           }
+          ]
+         }
+        },
+        "contents": [
+         {
+          "musicResponsiveListItemRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://yt3.googleusercontent.com/pGSJZsTUBpL8VP0eYhLtjl4uIxhtkuTHWRqM-J_wA55zL4WlbUWifPZsIrz582H9z7mgTIzhsPlCW_lZCA=w60-h60-l90-rj",
+                "width": 60,
+                "height": 60
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/pGSJZsTUBpL8VP0eYhLtjl4uIxhtkuTHWRqM-J_wA55zL4WlbUWifPZsIrz582H9z7mgTIzhsPlCW_lZCA=w120-h120-l90-rj",
+                "width": 120,
+                "height": 120
+               }
+              ]
+             }
+            }
+           },
+           "flexColumns": [
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Respect",
+                 "navigationEndpoint": {
+                  "watchEndpoint": {
+                   "videoId": "9iayJ8u4Qew",
+                   "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+                   "playerParams": "iAQB8AUB",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Aretha Franklin",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "UCW02f_MjH8n1uMZhSds4mQQ",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "I Never Loved a Man the Way I Love You",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "MPREb_vQEkQ85wKYE",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "fixedColumns": [
+            {
+             "musicResponsiveListItemFixedColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "2:29"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "playlistItemData": {
+            "playlistSetVideoId": "56B44F6D10557CC6",
+            "videoId": "9iayJ8u4Qew",
+            "voteSortValue": 1709744198
+           }
+          }
+         },
+         {
+          "musicResponsiveListItemRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://yt3.googleusercontent.com/h-miKhB4ipTqYU8eEkoXIOrH2NS8WlyGeu-rLygsCW7Cdj1MQRbA25fTCwSCR1iPB0Oubskh3d4NHpIi=w60-h60-l90-rj",
+                "width": 60,
+                "height": 60
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/h-miKhB4ipTqYU8eEkoXIOrH2NS8WlyGeu-rLygsCW7Cdj1MQRbA25fTCwSCR1iPB0Oubskh3d4NHpIi=w120-h120-l90-rj",
+                "width": 120,
+                "height": 120
+               }
+              ]
+             }
+            }
+           },
+           "flexColumns": [
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Fight The Power",
+                 "navigationEndpoint": {
+                  "watchEndpoint": {
+                   "videoId": "jRJKjiCtVco",
+                   "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+                   "playerParams": "iAQB8AUB",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Public Enemy",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "UCWnh1TnJ-3_6XAFIXqYsVIg",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Fear Of A Black Planet",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "MPREb_WFTPLRacLRs",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "fixedColumns": [
+            {
+             "musicResponsiveListItemFixedColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "4:43"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "playlistItemData": {
+            "playlistSetVideoId": "289F4A46DF0A30D2",
+            "videoId": "jRJKjiCtVco",
+            "voteSortValue": 1709744200
+           }
+          }
+         },
+         {
+          "musicResponsiveListItemRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://yt3.googleusercontent.com/NGQsXhdANDzFS68acxmdKGIhcYQ-gnxi6o_XCzrdoiT6MgqoT1bBYRgy0WukSQ-h2iTXgOFlKQ0PzRM0=w60-h60-l90-rj",
+                "width": 60,
+                "height": 60
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/NGQsXhdANDzFS68acxmdKGIhcYQ-gnxi6o_XCzrdoiT6MgqoT1bBYRgy0WukSQ-h2iTXgOFlKQ0PzRM0=w120-h120-l90-rj",
+                "width": 120,
+                "height": 120
+               }
+              ]
+             }
+            }
+           },
+           "flexColumns": [
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "A Change Is Gonna Come",
+                 "navigationEndpoint": {
+                  "watchEndpoint": {
+                   "videoId": "n0LynTwlYO0",
+                   "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+                   "playerParams": "iAQB8AUB",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Sam Cook",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "UCYW9vMurwIpx1l0bb8gyK7g",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "A Change Is Gonna Come",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "MPREb_u2ee5W6Q8mK",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "fixedColumns": [
+            {
+             "musicResponsiveListItemFixedColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "3:13"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "playlistItemData": {
+            "playlistSetVideoId": "017208FAA85233F9",
+            "videoId": "n0LynTwlYO0",
+            "voteSortValue": 1709744203
+           }
+          }
+         },
+         {
+          "musicResponsiveListItemRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://yt3.googleusercontent.com/TL2EK5rqsv4nf2Fe3keiVfvTALiMJmPmTjhtfPH_6P511Lan2gTIBNCwGv1B0jFuC6omHpPaKtd_F2A=w60-h60-l90-rj",
+                "width": 60,
+                "height": 60
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/TL2EK5rqsv4nf2Fe3keiVfvTALiMJmPmTjhtfPH_6P511Lan2gTIBNCwGv1B0jFuC6omHpPaKtd_F2A=w120-h120-l90-rj",
+                "width": 120,
+                "height": 120
+               }
+              ]
+             }
+            }
+           },
+           "flexColumns": [
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Like a Rolling Stone",
+                 "navigationEndpoint": {
+                  "watchEndpoint": {
+                   "videoId": "syNLBJ_Lq9E",
+                   "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+                   "playerParams": "iAQB8AUB",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Bob Dylan",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "UCBqkojCXby4zGkWX86FEY7Q",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Highway 61 Revisited",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "MPREb_T7tsGX2wtUn",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "fixedColumns": [
+            {
+             "musicResponsiveListItemFixedColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "6:10"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "playlistItemData": {
+            "playlistSetVideoId": "52152B4946C2F73F",
+            "videoId": "syNLBJ_Lq9E",
+            "voteSortValue": 1709744206
+           }
+          }
+         },
+         {
+          "musicResponsiveListItemRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://i.ytimg.com/vi/WrcwRt6J32o/hqdefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCggAEOADGC0guwJIWg&rs=AMzJL3kNCsQCvHaJbuHjVK5VvNe9tO_Eog",
+                "width": 400,
+                "height": 225
+               }
+              ]
+             }
+            }
+           },
+           "flexColumns": [
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Bridge over Troubled Water (from The Concert in Central Park)",
+                 "navigationEndpoint": {
+                  "watchEndpoint": {
+                   "videoId": "WrcwRt6J32o",
+                   "playlistId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3",
+                   "playerParams": "iAQB8AUB",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Simon & Garfunkel",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "UCOovQ5kcvRFGh4ix6Q1SsKA",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {}
+             }
+            }
+           ],
+           "fixedColumns": [
+            {
+             "musicResponsiveListItemFixedColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "4:41"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "playlistItemData": {
+            "playlistSetVideoId": "B56E93FC6D885ED1",
+            "videoId": "WrcwRt6J32o",
+            "voteSortValue": 1709744362
+           }
+          }
+         },
+         {
+          "continuationItemRenderer": {
+           "trigger": "CONTINUATION_TRIGGER_ON_ITEM_PRESCAN_VISIBLE",
+           "continuationEndpoint": {
+            "continuationCommand": {
+             "token": "4qmFsgKHARIkVkxQTGdWTFFnbTRsa0FOa3dMbklZWml3ZjZvMmpLSWM1VGgzGjplaDVRVkRwRFIxRnBSVVJqTkUxRVdYZE9WVXBFVG1wc1JFNXJUWGxPVkVHU0FRTUl1Z1R3QVFBJTNEmgIiUExnVkxRZ200bGtBTmt3TG5JWVppd2Y2bzJqS0ljNVRoMw%3D%3D",
+             "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+            }
+           }
+          }
+         }
+        ],
+        "collapsedItemCount": 100,
+        "contentsMultiSelectable": true,
+        "targetId": "PLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3"
+       }
+      }
+     ],
+     "continuations": [
+      {
+       "nextContinuationData": {
+        "continuation": "4qmFsgI0EiRWTFBMZ1ZMUWdtNGxrQU5rd0xuSVlaaXdmNm8yaktJYzVUaDMaDGtnRURDTTBHOEFFQQ%3D%3D"
+       }
+      }
+     ],
+     "targetId": "VLPLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3"
+    }
+   },
+   "tabs": [
+    {
+     "tabRenderer": {
+      "content": {
+       "sectionListRenderer": {
+        "contents": [
+         {
+          "musicResponsiveHeaderRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://yt3.googleusercontent.com/0kC5GpfDBtLOlIrb8havGa6anv6sEhL8dezeBnqwaxtypxmK-QM0hMjbYyE9u7v18t5H_M0Mnvc=s192",
+                "width": 192,
+                "height": 192
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/0kC5GpfDBtLOlIrb8havGa6anv6sEhL8dezeBnqwaxtypxmK-QM0hMjbYyE9u7v18t5H_M0Mnvc=s576",
+                "width": 576,
+                "height": 576
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/0kC5GpfDBtLOlIrb8havGa6anv6sEhL8dezeBnqwaxtypxmK-QM0hMjbYyE9u7v18t5H_M0Mnvc=s1200",
+                "width": 1200,
+                "height": 1200
+               }
+              ]
+             }
+            }
+           },
+           "title": {
+            "runs": [
+             {
+              "text": "Rolling Stone’s 500 Greatest Songs of All Time (2024 Update)"
+             }
+            ]
+           },
+           "subtitle": {
+            "runs": [
+             {
+              "text": "Playlist"
+             },
+             {
+              "text": " • "
+             },
+             {
+              "text": "2026"
+             }
+            ]
+           },
+           "secondSubtitle": {
+            "runs": [
+             {
+              "text": "314K views"
+             },
+             {
+              "text": " • "
+             },
+             {
+              "text": "493 tracks"
+             },
+             {
+              "text": " • "
+             },
+             {
+              "text": "34 hours"
+             }
+            ]
+           },
+           "facepile": {
+            "avatarStackViewModel": {
+             "avatars": [
+              {
+               "avatarViewModel": {
+                "image": {
+                 "sources": [
+                  {
+                   "url": "https://yt3.ggpht.com/ytc/AIdro_nw8bzLaehlxCcSq_mHL73td5dbG7RXVkxrHSTBV1Mt9EVY=s48-c-k-c0x00000000-no-cc-rj-rp"
+                  }
+                 ],
+                 "processor": {
+                  "borderImageProcessor": {
+                   "circular": true
+                  }
+                 }
+                },
+                "avatarImageSize": "AVATAR_SIZE_XS"
+               }
+              }
+             ],
+             "text": {
+              "content": "Michael Jurick"
+             },
+             "rendererContext": {
+              "accessibilityContext": {
+               "label": "Michael Jurick"
+              },
+              "commandContext": {
+               "onTap": {
+                "innertubeCommand": {
+                 "browseEndpoint": {
+                  "browseId": "UCLdZW7MNVLdYsEoTthqsJCA",
+                  "browseEndpointContextSupportedConfigs": {
+                   "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_USER_CHANNEL"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        ],
+        "targetId": "VLPLgVLQgm4lkANkwLnIYZiwf6o2jKIc5Th3_header"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

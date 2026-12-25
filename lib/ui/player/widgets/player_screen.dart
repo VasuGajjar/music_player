@@ -83,7 +83,7 @@ class _PlayerLayout extends StatelessWidget {
                   children: [
                     _TitleRow(track: track),
                     const SizedBox(height: 4),
-                    SeekBar(length: track.length),
+                    const SeekBar(),
                     const SizedBox(height: 8),
                     const PlayerControls(),
                     const SizedBox(height: 14),

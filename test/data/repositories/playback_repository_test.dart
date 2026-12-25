@@ -4,12 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/repositories/in_memory_settings_repository.dart';
 import 'package:music_player/data/repositories/playback_repository.dart';
 import 'package:music_player/data/repositories/simulated_download_repository.dart';
-import 'package:music_player/data/services/audio_engine.dart';
 import 'package:music_player/data/services/simulated_audio_engine.dart';
 import 'package:music_player/domain/models/download.dart';
 import 'package:music_player/domain/models/playback_state.dart';
-import 'package:music_player/domain/models/track.dart';
 
+import '../../helpers/fake_audio_engine.dart';
 import '../../helpers/tracks.dart';
 
 final a = track('a', seconds: 10);
@@ -219,50 +218,168 @@ void main() {
     });
   });
 
-  testWidgets('pausing while a song is still loading keeps it paused', (
-    tester,
-  ) async {
-    final engine = _SlowEngine();
-    final settings = InMemorySettingsRepository();
-    final downloads = SimulatedDownloadRepository(settings);
-    final playback = PlaybackRepository(engine, downloads, settings);
-    addTearDown(playback.dispose);
-    addTearDown(downloads.dispose);
+  group('with a real engine\'s troubles', () {
+    late FakeAudioEngine engine;
+    late List<PlaybackFailure> failures;
 
-    unawaited(playback.play(a));
-    await playback.toggle();
-    engine.loaded.complete();
-    await tester.pump();
+    setUp(() {
+      engine = FakeAudioEngine();
+      settings = InMemorySettingsRepository();
+      downloads = SimulatedDownloadRepository(settings);
+      player = PlaybackRepository(engine, downloads, settings);
+      failures = [];
+      player.failures.listen(failures.add);
+    });
 
-    expect(playback.current.playing, isFalse);
-    expect(engine.playing, isFalse);
+    tearDown(() {
+      player.dispose();
+      downloads.dispose();
+      settings.dispose();
+    });
+
+    test('pausing while a song is still loading keeps it paused', () async {
+      engine.gates['a'] = Completer();
+      final playing = player.play(a);
+      await player.toggle();
+      engine.gates['a']!.complete();
+      await playing;
+
+      expect(player.current.playing, isFalse);
+      expect(engine.playing, isFalse);
+    });
+
+    test('a slow song never replaces one picked after it', () async {
+      engine.gates['a'] = Completer();
+      final slow = player.play(a, queue: [a, b]);
+      engine.length = const Duration(seconds: 99);
+      await player.play(b);
+      engine.length = const Duration(seconds: 11);
+      engine.gates['a']!.complete();
+      await slow;
+
+      expect(now(), 'b');
+      expect(player.current.length, const Duration(seconds: 99));
+    });
+
+    test('a slow song that fails late is ignored', () async {
+      engine.gates['a'] = Completer();
+      engine.broken.add('a');
+      final slow = player.play(a, queue: [a, b, c]);
+      await player.play(b);
+      engine.gates['a']!.complete();
+      await slow;
+
+      expect(now(), 'b');
+      expect(failures, isEmpty);
+    });
+
+    test('the real length replaces the listed one', () async {
+      expect(const PlaybackState().length, isNull);
+      engine.length = const Duration(seconds: 12);
+      await player.play(a, queue: [a, b]);
+      expect(player.current.length, const Duration(seconds: 12));
+
+      engine.length = null;
+      await player.next();
+      expect(player.current.length, b.length);
+    });
+
+    test('skips a song that fails to load, and says so', () async {
+      engine.broken.add('a');
+      await player.play(a, queue: [a, b]);
+
+      expect(now(), 'b');
+      expect(player.current.playing, isTrue);
+      expect(engine.playing, isTrue);
+      expect(failures, [PlaybackFailure(a, gaveUp: false)]);
+    });
+
+    test('skips a song that breaks part way', () async {
+      await player.play(a, queue: [a, b]);
+      engine.failureEvents.add('cut off');
+      await pumpEventQueue();
+
+      expect(now(), 'b');
+      expect(failures, [PlaybackFailure(a, gaveUp: false)]);
+    });
+
+    test('stops after three failures in a row', () async {
+      engine.broken.addAll(['a', 'b', 'c']);
+      await player.play(a, queue: [a, b, c]);
+
+      expect(engine.loads, ['a', 'b', 'c']);
+      expect(player.current.playing, isFalse);
+      expect(player.current.buffering, isFalse);
+      expect(failures.last, PlaybackFailure(c, gaveUp: true));
+    });
+
+    test('a song that plays resets the count', () async {
+      engine.broken.addAll(['a', 'b']);
+      await player.play(a, queue: [a, b, c]);
+      engine.positions.add(const Duration(seconds: 1));
+      engine.failureEvents.add('cut off');
+      await pumpEventQueue();
+
+      // c failed, then a and b: three in a row only counting from c.
+      expect(engine.loads, ['a', 'b', 'c', 'a', 'b']);
+      expect(failures.last, PlaybackFailure(b, gaveUp: true));
+    });
+
+    test('playing again after giving up loads the song again', () async {
+      engine.broken.add('a');
+      await player.play(a, queue: [a]);
+      expect(player.current.playing, isFalse);
+      engine
+        ..broken.clear()
+        ..loads.clear();
+
+      expect(await player.toggle(), isTrue);
+      expect(engine.loads, ['a']);
+      expect(engine.playing, isTrue);
+    });
+
+    test('picking a song by hand starts the count over', () async {
+      engine.broken.addAll(['a', 'b', 'c']);
+      await player.play(a, queue: [a, b, c]);
+      engine.loads.clear();
+      await player.play(a);
+
+      expect(engine.loads, hasLength(3));
+    });
+
+    test('follows a pause made by the system, and the resume after', () async {
+      await player.play(a, queue: [a]);
+      engine.playingChanges.add(false);
+      expect(player.current.playing, isFalse);
+      engine.playingChanges.add(true);
+      expect(player.current.playing, isTrue);
+    });
+
+    test('shows when it is waiting for the network', () async {
+      engine.gates['a'] = Completer();
+      final playing = player.play(a, queue: [a]);
+      expect(player.current.buffering, isTrue);
+      engine.gates['a']!.complete();
+      await playing;
+      expect(player.current.buffering, isFalse);
+
+      engine.bufferingChanges.add(true);
+      expect(player.current.buffering, isTrue);
+    });
+
+    test('ignores where the last song was while the next one loads', () async {
+      await player.play(a, queue: [a, b]);
+      engine.gates['b'] = Completer();
+      final skipping = player.next();
+      engine.positions.add(const Duration(seconds: 8));
+      expect(player.current.position, Duration.zero);
+      engine.gates['b']!.complete();
+      await skipping;
+    });
+
+    test('gets the next song ready while one plays', () async {
+      await player.play(a, queue: [a, b, c]);
+      expect(engine.preloads, ['b']);
+    });
   });
-}
-
-/// Takes as long to load as a song over a bad connection.
-class _SlowEngine implements AudioEngine {
-  final loaded = Completer<void>();
-  bool playing = false;
-
-  @override
-  Stream<Duration> get position => const Stream.empty();
-
-  @override
-  Stream<void> get completed => const Stream.empty();
-
-  @override
-  Future<void> load(Track track, {Duration position = Duration.zero}) =>
-      loaded.future;
-
-  @override
-  Future<void> play() async => playing = true;
-
-  @override
-  Future<void> pause() async => playing = false;
-
-  @override
-  Future<void> seek(Duration position) async {}
-
-  @override
-  void dispose() {}
 }

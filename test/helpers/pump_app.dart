@@ -9,6 +9,7 @@ import 'package:music_player/data/repositories/in_memory_settings_repository.dar
 import 'package:music_player/data/repositories/playback_repository.dart';
 import 'package:music_player/data/repositories/sample_catalog_repository.dart';
 import 'package:music_player/data/repositories/simulated_download_repository.dart';
+import 'package:music_player/data/services/audio_engine.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
 import 'package:music_player/data/services/simulated_audio_engine.dart';
 import 'package:music_player/domain/models/download.dart';
@@ -40,6 +41,7 @@ Future<Dependencies> pumpApp(
   Library? library,
   CatalogRepository catalog = const SampleCatalogRepository(),
   PlaybackState playback = SampleCatalog.playback,
+  AudioEngine? engine,
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -64,7 +66,7 @@ Future<Dependencies> pumpApp(
     library: InMemoryLibraryRepository(library ?? SampleCatalog.library),
     downloads: downloadRepository,
     playback: PlaybackRepository(
-      SimulatedAudioEngine(),
+      engine ?? SimulatedAudioEngine(),
       downloadRepository,
       settings,
       initial: playback,

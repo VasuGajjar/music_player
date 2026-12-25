@@ -2,6 +2,10 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // NewPipeExtractor is only published on JitPack. Nothing else may come from there.
+        maven("https://jitpack.io") {
+            content { includeGroupByRegex("com\\.github\\.(?i)TeamNewPipe") }
+        }
     }
 }
 

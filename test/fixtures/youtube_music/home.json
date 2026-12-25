@@ -1,0 +1,1199 @@
+{
+ "contents": {
+  "singleColumnBrowseResultsRenderer": {
+   "tabs": [
+    {
+     "tabRenderer": {
+      "endpoint": {
+       "browseEndpoint": {
+        "browseId": "FEmusic_home"
+       }
+      },
+      "title": "Home",
+      "selected": true,
+      "content": {
+       "sectionListRenderer": {
+        "contents": [
+         {
+          "musicCarouselShelfRenderer": {
+           "header": {
+            "musicCarouselShelfBasicHeaderRenderer": {
+             "title": {
+              "runs": [
+               {
+                "text": "Song mixes"
+               }
+              ]
+             },
+             "headerStyle": "MUSIC_CAROUSEL_SHELF_BASIC_HEADER_STYLE_DEFAULT"
+            }
+           },
+           "contents": [
+            {
+             "musicResponsiveListItemRenderer": {
+              "thumbnail": {
+               "musicThumbnailRenderer": {
+                "thumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://yt3.googleusercontent.com/naKgO_9vvIczuf7Vq1llQyRAQOOW898kBZN3pio-Bkbfcmdu3Gv14_ivEBZiHAow8VbPEq1bhO0j2DU=w60-h60-l90-rj",
+                   "width": 60,
+                   "height": 60
+                  },
+                  {
+                   "url": "https://yt3.googleusercontent.com/naKgO_9vvIczuf7Vq1llQyRAQOOW898kBZN3pio-Bkbfcmdu3Gv14_ivEBZiHAow8VbPEq1bhO0j2DU=w120-h120-l90-rj",
+                   "width": 120,
+                   "height": 120
+                  }
+                 ]
+                }
+               }
+              },
+              "flexColumns": [
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "KALYANI (Remix)",
+                    "navigationEndpoint": {
+                     "watchEndpoint": {
+                      "videoId": "zAiIgYOH4Ys",
+                      "playlistId": "RDAMVMzAiIgYOH4Ys",
+                      "params": "wAEB",
+                      "watchEndpointMusicSupportedConfigs": {
+                       "watchEndpointMusicConfig": {
+                        "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "ARJN",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCnLiIyZ23f4AjD0ijZ9xB0A",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": ", "
+                   },
+                   {
+                    "text": "KDS",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCBUaoDclTlDUi1ar-q5V6Tg",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": ", "
+                   },
+                   {
+                    "text": "FIFTY4",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCWxfZAseKwcd_GRUBqleHnw",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " & "
+                   },
+                   {
+                    "text": "Shreya Ghoshal",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCrC-7fsdTCYeaRBpwA6j-Eg",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "944M plays"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "KALYANI (Remix)",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "MPREb_OKFfcWZ22Dl",
+                      "params": "ggMEgAL5BQ%3D%3D",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ],
+              "playlistItemData": {
+               "videoId": "zAiIgYOH4Ys"
+              },
+              "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+              "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_MEDIUM_COMPACT"
+             }
+            },
+            {
+             "musicResponsiveListItemRenderer": {
+              "thumbnail": {
+               "musicThumbnailRenderer": {
+                "thumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://yt3.googleusercontent.com/NtHXUC67XhMBVy07_VPG6PqLoPKkcO1IUXRBVrscSMMg7Ub94aYMJpwfNgY8G2pwJaOezv8_x5wJ2cD5eA=w60-h60-l90-rj",
+                   "width": 60,
+                   "height": 60
+                  },
+                  {
+                   "url": "https://yt3.googleusercontent.com/NtHXUC67XhMBVy07_VPG6PqLoPKkcO1IUXRBVrscSMMg7Ub94aYMJpwfNgY8G2pwJaOezv8_x5wJ2cD5eA=w120-h120-l90-rj",
+                   "width": 120,
+                   "height": 120
+                  }
+                 ]
+                }
+               }
+              },
+              "flexColumns": [
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Ashke",
+                    "navigationEndpoint": {
+                     "watchEndpoint": {
+                      "videoId": "ufCaQrNCUC4",
+                      "playlistId": "RDAMVMufCaQrNCUC4",
+                      "params": "wAEB",
+                      "playerParams": "0gcJCTcC0OBS9m0t",
+                      "watchEndpointMusicSupportedConfigs": {
+                       "watchEndpointMusicConfig": {
+                        "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Karan Aujla",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCSmK5WX5U4gdtebWjoL81og",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " & "
+                   },
+                   {
+                    "text": "Mxrci",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCEVl-nhguji2Jr6wayuK8vQ",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "149M plays"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "AUJLA SZN 1",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "MPREb_uOD2RWVZxhm",
+                      "params": "ggMEgAL5BQ%3D%3D",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ],
+              "playlistItemData": {
+               "videoId": "ufCaQrNCUC4"
+              },
+              "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+              "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_MEDIUM_COMPACT"
+             }
+            },
+            {
+             "musicResponsiveListItemRenderer": {
+              "thumbnail": {
+               "musicThumbnailRenderer": {
+                "thumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://yt3.googleusercontent.com/ddK6SZ649N3_Yw5k_csNzbizrNqY9u9dAC5BNgvfwFkWktXCr2V-bYGsU35ZN2a5LOVBAhPHgmto3p6InQ=w60-h60-l90-rj",
+                   "width": 60,
+                   "height": 60
+                  },
+                  {
+                   "url": "https://yt3.googleusercontent.com/ddK6SZ649N3_Yw5k_csNzbizrNqY9u9dAC5BNgvfwFkWktXCr2V-bYGsU35ZN2a5LOVBAhPHgmto3p6InQ=w120-h120-l90-rj",
+                   "width": 120,
+                   "height": 120
+                  }
+                 ]
+                }
+               }
+              },
+              "flexColumns": [
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Tu Mil Jaaye",
+                    "navigationEndpoint": {
+                     "watchEndpoint": {
+                      "videoId": "XPDec1vxj6s",
+                      "playlistId": "RDAMVMXPDec1vxj6s",
+                      "params": "wAEB",
+                      "watchEndpointMusicSupportedConfigs": {
+                       "watchEndpointMusicConfig": {
+                        "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Sachin-Jigar",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCcuXjaACiyViK8QTuztjR6A",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": ", "
+                   },
+                   {
+                    "text": "Arijit Singh",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCDxKh1gFWeYsqePvgVzmPoQ",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": ", "
+                   },
+                   {
+                    "text": "Ed Sheeran"
+                   },
+                   {
+                    "text": " & "
+                   },
+                   {
+                    "text": "Madhubanti Bagchi"
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "208M plays"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "King",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "MPREb_p9UzAek29Dn",
+                      "params": "ggMEgAL5BQ%3D%3D",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ],
+              "playlistItemData": {
+               "videoId": "XPDec1vxj6s"
+              },
+              "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+              "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_MEDIUM_COMPACT"
+             }
+            },
+            {
+             "musicResponsiveListItemRenderer": {
+              "thumbnail": {
+               "musicThumbnailRenderer": {
+                "thumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://yt3.googleusercontent.com/cpA5nXLEAaMfitvetyhqN849OLE0M_97RjT0U4sDbZer9VRtdfdFcKj1uWQsK3FiwuT-ZpMgsa-hsGmZ=w60-h60-l90-rj",
+                   "width": 60,
+                   "height": 60
+                  },
+                  {
+                   "url": "https://yt3.googleusercontent.com/cpA5nXLEAaMfitvetyhqN849OLE0M_97RjT0U4sDbZer9VRtdfdFcKj1uWQsK3FiwuT-ZpMgsa-hsGmZ=w120-h120-l90-rj",
+                   "width": 120,
+                   "height": 120
+                  }
+                 ]
+                }
+               }
+              },
+              "flexColumns": [
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Dilruba Dilnasheen",
+                    "navigationEndpoint": {
+                     "watchEndpoint": {
+                      "videoId": "cw-Jnb6IIEA",
+                      "playlistId": "RDAMVMcw-Jnb6IIEA",
+                      "params": "wAEB",
+                      "watchEndpointMusicSupportedConfigs": {
+                       "watchEndpointMusicConfig": {
+                        "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Rito Riba",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCs8PJDBt1jl1p3NpvRpgP-Q",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " & "
+                   },
+                   {
+                    "text": "Siddhant kaushal",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UCOqb8hsdE1p1f6FiG7nSWpg",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " • "
+                   },
+                   {
+                    "text": "303M plays"
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "musicResponsiveListItemFlexColumnRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Dilfek",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "MPREb_LJtMAd2p9ZT",
+                      "params": "ggMEgAL5BQ%3D%3D",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ],
+              "playlistItemData": {
+               "videoId": "cw-Jnb6IIEA"
+              },
+              "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+              "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_MEDIUM_COMPACT"
+             }
+            }
+           ],
+           "itemSize": "COLLECTION_STYLE_ITEM_SIZE_MEDIUM",
+           "numItemsPerColumn": "4",
+           "shelfId": "c0452fea-523b-47d5-b929-7138b05c2525"
+          }
+         },
+         {
+          "musicCarouselShelfRenderer": {
+           "header": {
+            "musicCarouselShelfBasicHeaderRenderer": {
+             "title": {
+              "runs": [
+               {
+                "text": "Christmas Hits"
+               }
+              ]
+             },
+             "strapline": {
+              "runs": [
+               {
+                "text": "HOLIDAY MAGIC 🎄"
+               }
+              ]
+             },
+             "headerStyle": "MUSIC_CAROUSEL_SHELF_BASIC_HEADER_STYLE_DEFAULT"
+            }
+           },
+           "contents": [
+            {
+             "musicTwoRowItemRenderer": {
+              "thumbnailRenderer": {
+               "musicThumbnailRenderer": {
+                "thumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://yt3.googleusercontent.com/rxBhiakourW7eVAdmEtdgGjQ1B7_a0ymD0w39U_vIMiziBb-5fiN7mI9SsX8poDDzffqnAXAF4vaTxY=w226-h226-l90-rj",
+                   "width": 226,
+                   "height": 226
+                  },
+                  {
+                   "url": "https://yt3.googleusercontent.com/rxBhiakourW7eVAdmEtdgGjQ1B7_a0ymD0w39U_vIMiziBb-5fiN7mI9SsX8poDDzffqnAXAF4vaTxY=w544-h544-l90-rj",
+                   "width": 544,
+                   "height": 544
+                  }
+                 ]
+                }
+               }
+              },
+              "title": {
+               "runs": [
+                {
+                 "text": "Christmas Hits",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "VLRDCLAK5uy_kOeihDkxwRjMxrIyvzrY3K-iUiWeaxZhY",
+                   "params": "ggMEgALjBA%3D%3D",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              },
+              "subtitle": {
+               "runs": [
+                {
+                 "text": "Nat King Cole Trio"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Frank Sinatra"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Bing Crosby"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Pentatonix"
+                }
+               ]
+              },
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "VLRDCLAK5uy_kOeihDkxwRjMxrIyvzrY3K-iUiWeaxZhY",
+                "params": "ggMEgALjBA%3D%3D",
+                "browseEndpointContextSupportedConfigs": {
+                 "browseEndpointContextMusicConfig": {
+                  "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+                 }
+                }
+               }
+              }
+             }
+            },
+            {
+             "musicTwoRowItemRenderer": {
+              "thumbnailRenderer": {
+               "musicThumbnailRenderer": {
+                "thumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://yt3.googleusercontent.com/NgMeCwDL5VRTpuDUTUv0AX4HZVF0VmuLL12EQYW8Y9yyYeKncDmVfQVb3PQPdHBkMLbgziCrubDkUw=w226-h226-l90-rj",
+                   "width": 226,
+                   "height": 226
+                  },
+                  {
+                   "url": "https://yt3.googleusercontent.com/NgMeCwDL5VRTpuDUTUv0AX4HZVF0VmuLL12EQYW8Y9yyYeKncDmVfQVb3PQPdHBkMLbgziCrubDkUw=w544-h544-l90-rj",
+                   "width": 544,
+                   "height": 544
+                  }
+                 ]
+                }
+               }
+              },
+              "title": {
+               "runs": [
+                {
+                 "text": "Rock & Roll Christmas",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "VLRDCLAK5uy_llPgYj30oZ9K42v2fvAIRa7kbRXTzHWUg",
+                   "params": "ggMEgALjBA%3D%3D",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              },
+              "subtitle": {
+               "runs": [
+                {
+                 "text": "ELVIS PRESLEY"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "The Killers"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Bruce Springsteen"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Trans-Siberian Orchestra"
+                }
+               ]
+              },
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "VLRDCLAK5uy_llPgYj30oZ9K42v2fvAIRa7kbRXTzHWUg",
+                "params": "ggMEgALjBA%3D%3D",
+                "browseEndpointContextSupportedConfigs": {
+                 "browseEndpointContextMusicConfig": {
+                  "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+                 }
+                }
+               }
+              }
+             }
+            },
+            {
+             "musicTwoRowItemRenderer": {
+              "thumbnailRenderer": {
+               "musicThumbnailRenderer": {
+                "thumbnail": {
+                 "thumbnails": [
+                  {
+                   "url": "https://yt3.googleusercontent.com/D2B6-ZXi9vxucfGbJWuWIPHNnkaWIU7xIazzGC6eCs85gbVllbTgPPlEFt2zEFmCgjYoFX6Eqb0dYYkw=w226-h226-l90-rj",
+                   "width": 226,
+                   "height": 226
+                  },
+                  {
+                   "url": "https://yt3.googleusercontent.com/D2B6-ZXi9vxucfGbJWuWIPHNnkaWIU7xIazzGC6eCs85gbVllbTgPPlEFt2zEFmCgjYoFX6Eqb0dYYkw=w544-h544-l90-rj",
+                   "width": 544,
+                   "height": 544
+                  }
+                 ]
+                }
+               }
+              },
+              "title": {
+               "runs": [
+                {
+                 "text": "Family Sing-Along Christmas",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "VLRDCLAK5uy_lW2KQJ_R-6omECYaWyBk1p5JMZsLjyRuk",
+                   "params": "ggMEgALjBA%3D%3D",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              },
+              "subtitle": {
+               "runs": [
+                {
+                 "text": "Nat King Cole Trio"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Gene Autry"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Frank Sinatra"
+                },
+                {
+                 "text": ", "
+                },
+                {
+                 "text": "Idina Menzel"
+                }
+               ]
+              },
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "VLRDCLAK5uy_lW2KQJ_R-6omECYaWyBk1p5JMZsLjyRuk",
+                "params": "ggMEgALjBA%3D%3D",
+                "browseEndpointContextSupportedConfigs": {
+                 "browseEndpointContextMusicConfig": {
+                  "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
+                 }
+                }
+               }
+              }
+             }
+            }
+           ],
+           "itemSize": "COLLECTION_STYLE_ITEM_SIZE_MEDIUM",
+           "shelfId": "1a658066-5784-4d91-a5bf-502c54ffa235"
+          }
+         },
+         {
+          "musicTastebuilderShelfRenderer": {
+           "thumbnail": {
+            "musicTastebuilderShelfThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://www.youtube.com/img/music/tastebuilder/shelf_thumbnail/v6/IN_248_X_76.png",
+                "width": 248,
+                "height": 76
+               },
+               {
+                "url": "https://www.youtube.com/img/music/tastebuilder/shelf_thumbnail/v6/IN_372_X_114.png",
+                "width": 372,
+                "height": 114
+               },
+               {
+                "url": "https://www.youtube.com/img/music/tastebuilder/shelf_thumbnail/v6/IN_496_X_152.png",
+                "width": 496,
+                "height": 152
+               },
+               {
+                "url": "https://www.youtube.com/img/music/tastebuilder/shelf_thumbnail/v6/IN_744_X_228.png",
+                "width": 744,
+                "height": 228
+               },
+               {
+                "url": "https://www.youtube.com/img/music/tastebuilder/shelf_thumbnail/v6/IN_992_X_304.png",
+                "width": 992,
+                "height": 304
+               }
+              ]
+             }
+            }
+           },
+           "primaryText": {
+            "runs": [
+             {
+              "text": "Tell us which artists you like"
+             }
+            ]
+           },
+           "secondaryText": {
+            "runs": [
+             {
+              "text": "We'll create an experience just for you"
+             }
+            ]
+           },
+           "actionButton": {
+            "buttonRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Let's go"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "modalEndpoint": {
+               "modal": {
+                "modalWithTitleAndButtonRenderer": {
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "Have a favorite?"
+                   }
+                  ]
+                 },
+                 "content": {
+                  "runs": [
+                   {
+                    "text": "Tell us which artists you like and we'll improve your recommendations"
+                   }
+                  ]
+                 },
+                 "button": {
+                  "buttonRenderer": {
+                   "isDisabled": false,
+                   "text": {
+                    "runs": [
+                     {
+                      "text": "Sign in"
+                     }
+                    ]
+                   },
+                   "navigationEndpoint": {
+                    "signInEndpoint": {
+                     "hack": true
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "isVisible": true
+          }
+         }
+        ],
+        "continuations": [
+         {
+          "nextContinuationData": {
+           "continuation": "4qmFsgKhAhIMRkVtdXNpY19ob21lGpACQ0FONnh3RkhURWRXTUhWZmJ6ZHdaMFJYYjBWQ1EyNDRTMHBJYkRCWU0wSm9XakpXWm1NeU5XaGpTRTV2WWpOU1ptSllWbnBoVjA1bVkwZEdibHBXT1hsYVYyUndZakkxYUdKQ1NXWlpNMlJTVFZoRmQxUklZekJWTUZadFVWVlNSR0pZV25oalZtaHFXVzVLZEV4WGVESlphM1J2WW5odk1sUllWbnBoVjA1RllWaE9hbUl6V214amJteFJXVmRrYkZVeVZubGtiV3hxV2xNeFNGcFlVa2xpTWpGc1ZVZEdibHBSUVVKQlIxWjFRVUZHU2xSblFVSlRWVFJCUVZGRlJDMXdla2gyVVd0RFEwRlI%3D"
+          }
+         }
+        ],
+        "header": {
+         "chipCloudRenderer": {
+          "chips": [
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Podcasts"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBADSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Relax"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxADSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Romance"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRADSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Energize"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRADSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Feel good"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBADSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Commute"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxADSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Party"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhADSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Workout"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBADSgQIChABSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Sad"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChADSgQIBhABSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Focus"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhADSgQIBRAB"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           },
+           {
+            "chipCloudChipRenderer": {
+             "text": {
+              "runs": [
+               {
+                "text": "Sleep"
+               }
+              ]
+             },
+             "navigationEndpoint": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAD"
+              }
+             },
+             "isSelected": false,
+             "onDeselectedCommand": {
+              "browseEndpoint": {
+               "browseId": "FEmusic_home",
+               "params": "ggNCSgQIDBABSgQIBxABSgQIDRABSgQICRABSgQICBABSgQIAxABSgQIDhABSgQIBBABSgQIChABSgQIBhABSgQIBRAB"
+              }
+             }
+            }
+           }
+          ],
+          "horizontalScrollable": true
+         }
+        }
+       }
+      },
+      "icon": {
+       "iconType": "TAB_HOME"
+      },
+      "tabIdentifier": "FEmusic_home"
+     }
+    }
+   ]
+  }
+ },
+ "maxAgeStoreSeconds": 0
+}

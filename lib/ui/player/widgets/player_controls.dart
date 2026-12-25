@@ -15,8 +15,9 @@ class PlayerControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PlayerCubit>();
-    final (playing, cover) = context.select(
-      (PlayerCubit cubit) => (cubit.state.playing, cubit.state.track?.cover),
+    final (playing, waiting, cover) = context.select(
+      (PlayerCubit cubit) =>
+          (cubit.state.playing, cubit.state.waiting, cubit.state.track?.cover),
     );
     final palette = CoverPalette.of(cover ?? CoverStyle.lanterns);
     return Row(
@@ -37,6 +38,7 @@ class PlayerControls extends StatelessWidget {
           iconSize: 36,
           background: palette.ink,
           foreground: palette.background,
+          busy: waiting,
           onPressed: context.togglePlayback,
         ),
         RoundIconButton(

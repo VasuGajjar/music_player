@@ -1,0 +1,216 @@
+{
+ "contents": {
+  "twoColumnBrowseResultsRenderer": {
+   "secondaryContents": {
+    "sectionListRenderer": {
+     "contents": [
+      {
+       "musicShelfRenderer": {
+        "contents": [
+         {
+          "musicResponsiveListItemRenderer": {
+           "flexColumns": [
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Sheru Bhai Trance",
+                 "navigationEndpoint": {
+                  "watchEndpoint": {
+                   "videoId": "NElEoGw2auU",
+                   "playlistId": "OLAK5uy_mH8Np3ROVZBiaWUeaBziiVybndda3jruA",
+                   "playerParams": "0gcJCTcC0OBS9m0t",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {}
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "17M plays"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "fixedColumns": [
+            {
+             "musicResponsiveListItemFixedColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "2:22"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "playlistItemData": {
+            "playlistSetVideoId": "090796A75D153932",
+            "videoId": "NElEoGw2auU"
+           },
+           "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_MEDIUM",
+           "index": {
+            "runs": [
+             {
+              "text": "1"
+             }
+            ]
+           }
+          }
+         }
+        ],
+        "shelfDivider": {
+         "musicShelfDividerRenderer": {
+          "hidden": true
+         }
+        },
+        "contentsMultiSelectable": true
+       }
+      }
+     ]
+    }
+   },
+   "tabs": [
+    {
+     "tabRenderer": {
+      "content": {
+       "sectionListRenderer": {
+        "contents": [
+         {
+          "musicResponsiveHeaderRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://yt3.googleusercontent.com/WNd2sf4IF2vQ8IKDvzIKaW09R1_ejEdf5KoOHZn1EeVzOl-LlVWjvaVXAXJn23bAG1xcGnazTcXG11Mz=w60-h60-l90-rj",
+                "width": 60,
+                "height": 60
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/WNd2sf4IF2vQ8IKDvzIKaW09R1_ejEdf5KoOHZn1EeVzOl-LlVWjvaVXAXJn23bAG1xcGnazTcXG11Mz=w120-h120-l90-rj",
+                "width": 120,
+                "height": 120
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/WNd2sf4IF2vQ8IKDvzIKaW09R1_ejEdf5KoOHZn1EeVzOl-LlVWjvaVXAXJn23bAG1xcGnazTcXG11Mz=w226-h226-l90-rj",
+                "width": 226,
+                "height": 226
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/WNd2sf4IF2vQ8IKDvzIKaW09R1_ejEdf5KoOHZn1EeVzOl-LlVWjvaVXAXJn23bAG1xcGnazTcXG11Mz=w544-h544-l90-rj",
+                "width": 544,
+                "height": 544
+               }
+              ]
+             }
+            }
+           },
+           "title": {
+            "runs": [
+             {
+              "text": "Sheru Bhai Trance"
+             }
+            ]
+           },
+           "subtitle": {
+            "runs": [
+             {
+              "text": "Single"
+             },
+             {
+              "text": " • "
+             },
+             {
+              "text": "2026"
+             }
+            ]
+           },
+           "straplineTextOne": {
+            "runs": [
+             {
+              "text": "DeeJay Hemant Raj",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UC25FhuZcXEvXL1Bk6KKRi2g",
+                "browseEndpointContextSupportedConfigs": {
+                 "browseEndpointContextMusicConfig": {
+                  "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                 }
+                }
+               }
+              }
+             }
+            ]
+           },
+           "straplineThumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://lh3.googleusercontent.com/Rw-TMrhlzdHgDmPhy6-MiERSZo-EdhyQN_9oSDAxk3ojQl9zmGc4kuzNl4e6NE3IP_K_-kuxI0zdSQ=w60-h60-p-l90-rj",
+                "width": 60,
+                "height": 60
+               },
+               {
+                "url": "https://lh3.googleusercontent.com/Rw-TMrhlzdHgDmPhy6-MiERSZo-EdhyQN_9oSDAxk3ojQl9zmGc4kuzNl4e6NE3IP_K_-kuxI0zdSQ=w120-h120-p-l90-rj",
+                "width": 120,
+                "height": 120
+               },
+               {
+                "url": "https://lh3.googleusercontent.com/Rw-TMrhlzdHgDmPhy6-MiERSZo-EdhyQN_9oSDAxk3ojQl9zmGc4kuzNl4e6NE3IP_K_-kuxI0zdSQ=w226-h226-p-l90-rj",
+                "width": 226,
+                "height": 226
+               },
+               {
+                "url": "https://lh3.googleusercontent.com/Rw-TMrhlzdHgDmPhy6-MiERSZo-EdhyQN_9oSDAxk3ojQl9zmGc4kuzNl4e6NE3IP_K_-kuxI0zdSQ=w544-h544-p-l90-rj",
+                "width": 544,
+                "height": 544
+               }
+              ]
+             }
+            }
+           },
+           "secondSubtitle": {
+            "runs": [
+             {
+              "text": "1 song"
+             },
+             {
+              "text": " • "
+             },
+             {
+              "text": "2 minutes, 22 seconds"
+             }
+            ]
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

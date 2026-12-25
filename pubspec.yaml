@@ -38,6 +38,13 @@ dependencies:
   go_router: ^18.2.1
   equatable: ^3.0.0
   flutter_svg: ^2.6.0
+  just_audio: ^0.10.6
+  audio_service: ^0.18.19
+  audio_session: ^0.2.4
+  http: ^1.7.0
+  path_provider: ^2.1.6
+  connectivity_plus: ^7.3.2
+  cached_network_image: ^4.1.2
 
 dev_dependencies:
   flutter_test:
@@ -49,6 +56,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

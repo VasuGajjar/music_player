@@ -22,6 +22,10 @@ class PlayerState extends Equatable {
 
   Track? get track => playback.track;
   bool get playing => playback.playing;
+
+  /// Whether the song should be playing but hasn't arrived yet.
+  bool get waiting => playback.playing && playback.buffering;
+  Duration? get length => playback.length;
   Duration get position => playback.position;
 
   /// The rest of the queue, without the current song.

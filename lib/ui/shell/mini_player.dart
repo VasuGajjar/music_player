@@ -19,8 +19,9 @@ class MiniPlayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Not the position: that would rebuild this every second.
-    final (track, playing) = context.select(
-      (PlayerCubit cubit) => (cubit.state.track, cubit.state.playing),
+    final (track, playing, waiting) = context.select(
+      (PlayerCubit cubit) =>
+          (cubit.state.track, cubit.state.playing, cubit.state.waiting),
     );
     if (track == null) return const SizedBox.shrink();
     return Padding(
@@ -81,6 +82,7 @@ class MiniPlayer extends StatelessWidget {
                   icon: playing ? AppIcons.pause : AppIcons.play,
                   label: playing ? 'Pause' : 'Play',
                   onPressed: context.togglePlayback,
+                  busy: waiting,
                   size: 48,
                   iconSize: 26,
                 ),

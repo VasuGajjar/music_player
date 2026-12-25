@@ -11,6 +11,7 @@ import 'ui/core/theme/app_theme.dart';
 import 'ui/core/toast/toast_cubit.dart';
 import 'ui/core/toast/toast_host.dart';
 import 'ui/player/cubit/player_cubit.dart';
+import 'ui/player/player_actions.dart';
 import 'ui/settings/cubit/settings_cubit.dart';
 
 class ViberApp extends StatefulWidget {
@@ -54,7 +55,13 @@ class _ViberAppState extends State<ViberApp> {
       ],
       child: MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => ToastCubit()),
+          // Not lazy: it has to be listening before the first song fails.
+          BlocProvider(
+            lazy: false,
+            create: (_) => ToastCubit(
+              announcements: d.playback.failures.map(playbackFailureMessage),
+            ),
+          ),
           BlocProvider(create: (_) => SettingsCubit(d.settings, d.session)),
           BlocProvider(create: (_) => DownloadsCubit(d.downloads, d.settings)),
           BlocProvider(

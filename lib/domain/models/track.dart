@@ -7,15 +7,17 @@ class Track extends Equatable {
     required this.id,
     required this.title,
     required this.artist,
-    required this.length,
-    required this.mood,
     required this.cover,
+    this.length,
+    this.mood = '',
   });
 
   final String id;
   final String title;
   final String artist;
-  final Duration length;
+
+  /// Null when the list it came from didn't say.
+  final Duration? length;
   final String mood;
   final CoverStyle cover;
 

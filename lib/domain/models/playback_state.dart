@@ -6,35 +6,71 @@ class PlaybackState extends Equatable {
   const PlaybackState({
     this.track,
     this.playing = false,
+    this.buffering = false,
     this.position = Duration.zero,
     this.queue = const [],
     this.sourcePlaylistId,
+    this._loadedLength,
   });
 
   /// The song in the player, or null before anything has been played.
   final Track? track;
+
+  /// Whether the song plays, or will as soon as it can.
   final bool playing;
+
+  /// Whether the player is waiting for the song to arrive.
+  final bool buffering;
   final Duration position;
   final List<Track> queue;
 
   /// The playlist the queue came from, if it came from one.
   final String? sourcePlaylistId;
 
-  PlaybackState copyWith({Track? track, bool? playing, Duration? position}) =>
-      PlaybackState(
-        track: track ?? this.track,
-        playing: playing ?? this.playing,
-        position: position ?? this.position,
-        queue: queue,
-        sourcePlaylistId: sourcePlaylistId,
-      );
+  final Duration? _loadedLength;
+
+  /// How long the song is. Null while neither the catalogue nor the player
+  /// knows.
+  Duration? get length => _loadedLength ?? track?.length;
+
+  /// A change of [track] forgets the last one's length.
+  PlaybackState copyWith({
+    Track? track,
+    bool? playing,
+    bool? buffering,
+    Duration? position,
+    Duration? length,
+  }) => PlaybackState(
+    track: track ?? this.track,
+    playing: playing ?? this.playing,
+    buffering: buffering ?? this.buffering,
+    position: position ?? this.position,
+    queue: queue,
+    sourcePlaylistId: sourcePlaylistId,
+    loadedLength: length ?? (track == null ? _loadedLength : null),
+  );
 
   @override
   List<Object?> get props => [
     track,
     playing,
+    buffering,
     position,
     queue,
     sourcePlaylistId,
+    _loadedLength,
   ];
+}
+
+/// A song that wouldn't play.
+class PlaybackFailure extends Equatable {
+  const PlaybackFailure(this.track, {required this.gaveUp});
+
+  final Track track;
+
+  /// Whether playback stopped, instead of moving on to the next song.
+  final bool gaveUp;
+
+  @override
+  List<Object?> get props => [track, gaveUp];
 }

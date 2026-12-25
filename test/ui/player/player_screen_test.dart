@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
+import 'package:music_player/domain/models/cover_style.dart';
 import 'package:music_player/domain/models/playback_state.dart';
+import 'package:music_player/domain/models/track.dart';
 import 'package:music_player/ui/core/theme/app_theme.dart';
 import 'package:music_player/ui/core/widgets/cover_art.dart';
 
+import '../../helpers/fake_audio_engine.dart';
 import '../../helpers/pump_app.dart';
 
 final _fromLateDrive = PlaybackState(
@@ -198,5 +203,63 @@ void main() {
     await pumpApp(tester, location: '/player', size: const Size(360, 320));
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('on a slow or broken connection', () {
+    testWidgets('shows that a song is on its way', (tester) async {
+      final engine = FakeAudioEngine();
+      final app = await pumpApp(tester, location: '/player', engine: engine);
+      final gate = engine.gates[SampleCatalog.lowSun.id] = Completer();
+      unawaited(app.playback.play(SampleCatalog.lowSun));
+      // Not pumpAndSettle: the ring never stops turning.
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsWidgets);
+      // It can still be called off.
+      expect(find.byTooltip('Pause'), findsWidgets);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('says which song was skipped', (tester) async {
+      final engine = FakeAudioEngine()..broken.add(SampleCatalog.lowSun.id);
+      final app = await pumpApp(tester, location: '/player', engine: engine);
+      await app.playback.play(SampleCatalog.lowSun);
+      await tester.pump();
+
+      expect(
+        find.text("Couldn't play Low Sun, so it was skipped."),
+        findsOneWidget,
+      );
+      await dismissToast(tester);
+    });
+
+    testWidgets('waits for the length of a song that came without one', (
+      tester,
+    ) async {
+      const unknown = Track(
+        id: 'unknown',
+        title: 'Unknown',
+        artist: 'Someone',
+        cover: CoverStyle.bus,
+      );
+      final engine = FakeAudioEngine();
+      final app = await pumpApp(
+        tester,
+        location: '/player',
+        engine: engine,
+        playback: const PlaybackState(track: unknown, queue: [unknown]),
+      );
+      expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
+
+      engine.length = const Duration(seconds: 185);
+      await app.playback.toggle();
+      await tester.pumpAndSettle();
+      expect(find.text('3:05'), findsOneWidget);
+      expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNotNull);
+    });
   });
 }

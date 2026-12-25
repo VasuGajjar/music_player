@@ -16,29 +16,41 @@ class PlaybackRepository {
     PlaybackState initial = const PlaybackState(),
   }) : _state = Observed(initial) {
     _subscriptions = [
-      _engine.position.listen(
-        (position) => _state.value = current.copyWith(position: position),
-      ),
+      _engine.position.listen(_onPosition),
       _engine.completed.listen((_) => _onCompleted()),
+      _engine.playingChanged.listen(_onPlayingChanged),
+      _engine.buffering.listen(_onBuffering),
+      _engine.failures.listen((_) => _onBroken()),
       _settings.changes.listen((_) => _pauseIfUnavailable()),
       _downloads.changes.listen((_) => _pauseIfUnavailable()),
     ];
-    if (initial.track case final track?) {
-      unawaited(_engine.load(track, position: initial.position));
-    }
   }
 
   /// Past this point, "previous" restarts the song instead of leaving it.
   static const _restartAfter = Duration(seconds: 3);
 
+  /// Songs in a row that may fail before playback stops trying.
+  static const _maxFailures = 3;
+
   final AudioEngine _engine;
   final DownloadRepository _downloads;
   final SettingsRepository _settings;
   final Observed<PlaybackState> _state;
+  final _failures = StreamController<PlaybackFailure>.broadcast();
   late final List<StreamSubscription<void>> _subscriptions;
+
+  /// Numbers each load, so a slow song can't replace one picked after it.
+  int _latestLoad = 0;
+
+  /// The id of the song the engine has, or null while it has none.
+  String? _loaded;
+  int _failuresInARow = 0;
 
   PlaybackState get current => _state.value;
   Stream<PlaybackState> get changes => _state.changes;
+
+  /// Songs that wouldn't play. They are skipped, up to a few in a row.
+  Stream<PlaybackFailure> get failures => _failures.stream;
 
   /// Plays [track] from the start. Passing a [queue] replaces the current one
   /// and its source playlist.
@@ -58,9 +70,8 @@ class PlaybackRepository {
       queue: queue ?? current.queue,
       sourcePlaylistId: keepQueue ? current.sourcePlaylistId : sourcePlaylistId,
     );
-    await _engine.load(track);
-    // It may have been paused while it loaded.
-    if (current.playing) await _engine.play();
+    _failuresInARow = 0;
+    await _load(track);
     return true;
   }
 
@@ -84,7 +95,12 @@ class PlaybackRepository {
     }
     if (!_isAvailable(track)) return false;
     _state.value = current.copyWith(playing: true);
-    await _engine.play();
+    if (_loaded == track.id) {
+      await _engine.play();
+    } else {
+      _failuresInARow = 0;
+      await _load(track, position: current.position);
+    }
     return true;
   }
 
@@ -95,7 +111,8 @@ class PlaybackRepository {
 
   Future<void> seek(Duration position) async {
     _state.value = current.copyWith(position: position);
-    await _engine.seek(position);
+    // A song that isn't loaded yet will start from here.
+    if (_loaded == current.track?.id) await _engine.seek(position);
   }
 
   void dispose() {
@@ -104,33 +121,102 @@ class PlaybackRepository {
     }
     _engine.dispose();
     _state.close();
+    unawaited(_failures.close());
   }
 
   bool _isAvailable(Track track) =>
       !_settings.current.offline ||
       (_downloads.current[track.id]?.isComplete ?? false);
 
-  /// Moves through the queue in steps of [step], wrapping around, to the first
-  /// song that can play. Returns false if there is none.
-  Future<bool> _skip(int step) async {
+  /// Loads [track], then plays it unless it was paused in the meantime.
+  Future<void> _load(Track track, {Duration position = Duration.zero}) async {
+    final load = ++_latestLoad;
+    _loaded = null;
+    _state.value = current.copyWith(buffering: true);
+    try {
+      final length = await _engine.load(track, position: position);
+      if (load != _latestLoad) return;
+      _loaded = track.id;
+      final moved = current.position != position;
+      _state.value = current.copyWith(buffering: false, length: length);
+      if (moved) await _engine.seek(current.position);
+      if (current.playing) await _engine.play();
+      if (_neighbour(1) case final next? when next.id != track.id) {
+        unawaited(_engine.preload(next));
+      }
+    } on Exception {
+      if (load == _latestLoad) await _onFailed(track);
+    }
+  }
+
+  /// The nearest song in the queue that can play, in steps of [step], wrapping
+  /// around to the current one. Null if there is none.
+  Track? _neighbour(int step) {
     final queue = current.queue;
     final here = queue.indexWhere((t) => t.id == current.track?.id);
     final start = here == -1 && step < 0 ? 0 : here;
     for (var i = 1; i <= queue.length; i++) {
       final track = queue[(start + step * i) % queue.length];
-      if (!_isAvailable(track)) continue;
-      _state.value = current.copyWith(track: track, position: Duration.zero);
-      await _engine.load(track);
-      if (current.playing) await _engine.play();
-      return true;
+      if (_isAvailable(track)) return track;
     }
-    return false;
+    return null;
+  }
+
+  /// Moves to the nearest song that can play. Returns false if there is none.
+  Future<bool> _skip(int step) async {
+    final track = _neighbour(step);
+    if (track == null) return false;
+    _state.value = current.copyWith(track: track, position: Duration.zero);
+    await _load(track);
+    return true;
+  }
+
+  void _onPosition(Duration position) {
+    // Until the next song has loaded, the engine still talks about the last.
+    if (_loaded == null) return;
+    if (position > Duration.zero) _failuresInARow = 0;
+    _state.value = current.copyWith(position: position);
+  }
+
+  void _onPlayingChanged(bool playing) {
+    if (_loaded == null) return;
+    _state.value = current.copyWith(playing: playing);
+  }
+
+  void _onBuffering(bool buffering) {
+    if (_loaded == null) return;
+    _state.value = current.copyWith(buffering: buffering);
   }
 
   Future<void> _onCompleted() async {
+    if (_loaded == null) return;
     if (await _skip(1)) return;
     await _pause();
     await seek(Duration.zero);
+  }
+
+  /// The loaded song broke while it played.
+  Future<void> _onBroken() async {
+    final track = current.track;
+    if (_loaded == null || track == null) return;
+    await _onFailed(track);
+  }
+
+  /// Moves on to the next song, or stops if that keeps happening.
+  Future<void> _onFailed(Track track) async {
+    _loaded = null;
+    _failuresInARow++;
+    final gaveUp =
+        !current.playing ||
+        _failuresInARow >= _maxFailures ||
+        _neighbour(1) == null;
+    _failures.add(PlaybackFailure(track, gaveUp: gaveUp));
+    if (gaveUp) {
+      _state.value = current.copyWith(buffering: false);
+      await _pause();
+    } else {
+      await _skip(1);
+    }
   }
 
   /// Stops a streaming song when the app goes offline.

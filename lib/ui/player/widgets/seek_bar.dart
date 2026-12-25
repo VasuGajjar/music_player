@@ -7,9 +7,7 @@ import '../cubit/player_cubit.dart';
 
 /// Where the song is. Dragging previews a position; letting go seeks to it.
 class SeekBar extends StatefulWidget {
-  const SeekBar({required this.length, super.key});
-
-  final Duration length;
+  const SeekBar({super.key});
 
   @override
   State<SeekBar> createState() => _SeekBarState();
@@ -21,10 +19,12 @@ class _SeekBarState extends State<SeekBar> {
 
   @override
   Widget build(BuildContext context) {
-    final position = context.select(
-      (PlayerCubit cubit) => cubit.state.position,
+    final (position, length) = context.select(
+      (PlayerCubit cubit) => (cubit.state.position, cubit.state.length),
     );
-    final max = widget.length.inSeconds.toDouble();
+    // Not known until the song has loaded, for some songs.
+    final known = length != null && length.inSeconds > 0;
+    final max = known ? length.inSeconds.toDouble() : 1.0;
     final seconds = (_dragged ?? position.inSeconds.toDouble()).clamp(0.0, max);
     final shown = Duration(seconds: seconds.round());
     final ink = IconTheme.of(context).color!;
@@ -42,6 +42,9 @@ class _SeekBarState extends State<SeekBar> {
               activeTrackColor: ink,
               inactiveTrackColor: ink.withValues(alpha: 0.25),
               thumbColor: ink,
+              disabledActiveTrackColor: ink.withValues(alpha: 0.25),
+              disabledInactiveTrackColor: ink.withValues(alpha: 0.25),
+              disabledThumbColor: ink,
               overlayColor: ink.withValues(alpha: 0.12),
               thumbShape: const RoundSliderThumbShape(
                 enabledThumbRadius: 8,
@@ -56,7 +59,9 @@ class _SeekBarState extends State<SeekBar> {
               label: 'Position in song',
               semanticFormatterCallback: (value) =>
                   formatDuration(Duration(seconds: value.round())),
-              onChanged: (value) => setState(() => _dragged = value),
+              onChanged: known
+                  ? (value) => setState(() => _dragged = value)
+                  : null,
               onChangeEnd: (value) {
                 setState(() => _dragged = null);
                 context.read<PlayerCubit>().seek(
@@ -70,7 +75,7 @@ class _SeekBarState extends State<SeekBar> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(formatDuration(shown), style: timeStyle),
-            Text(formatDuration(widget.length), style: timeStyle),
+            Text(known ? formatDuration(length) : '', style: timeStyle),
           ],
         ),
       ],
