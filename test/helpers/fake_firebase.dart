@@ -10,7 +10,7 @@ typedef _Json = Map<String, Object?>;
 /// Answers like Firebase's sign-in service and database do over REST, from
 /// memory, with the rules in `firebase/firestore.rules`.
 class FakeFirebase {
-  static const project = FirebaseProject(id: 'viber-test', apiKey: 'test-key');
+  static const project = FirebaseProject(id: 'rejoy-test', apiKey: 'test-key');
 
   /// What Firestore allows for one document.
   static const _maxDocumentBytes = 1048576;
@@ -191,7 +191,7 @@ class FakeFirebase {
   // The database.
 
   static const _root =
-      'projects/viber-test/databases/(default)/documents'; // As in names.
+      'projects/rejoy-test/databases/(default)/documents'; // As in names.
 
   _Json _database(http.Request request, String path) {
     final token = request.headers['Authorization']?.replaceFirst('Bearer ', '');

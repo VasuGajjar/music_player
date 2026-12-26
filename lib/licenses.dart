@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 /// app itself, its font, and the libraries used on the Android side.
 void registerLicenses() => LicenseRegistry.addLicense(() async* {
   for (final (names, asset) in const [
-    (['Viber', 'NewPipeExtractor'], 'LICENSE'),
+    (['Rejoy', 'NewPipeExtractor'], 'LICENSE'),
     (['Android libraries'], 'assets/licenses/android_libraries.txt'),
     (['Schibsted Grotesk'], 'assets/fonts/OFL.txt'),
   ]) {

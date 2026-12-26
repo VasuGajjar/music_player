@@ -228,7 +228,7 @@ void main() {
       (const SyncState(SyncStatus.waiting), "Syncs once you're back online."),
       (
         const SyncState(SyncStatus.failed),
-        "Couldn't sync. Viber will try again.",
+        "Couldn't sync. Rejoy will try again.",
       ),
       (
         const SyncState(SyncStatus.upToDate, tooLong: ['Endless']),

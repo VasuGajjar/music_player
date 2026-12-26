@@ -46,7 +46,7 @@ class _HomeView extends StatelessWidget {
         ScreenSection(
           bottom: _gap,
           child: ScreenHeader(
-            title: 'Viber',
+            title: 'Rejoy',
             action: RoundIconButton(
               icon: AppIcons.account,
               label: 'Settings',

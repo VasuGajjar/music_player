@@ -18,7 +18,7 @@ import '../data/services/firebase/firebase_auth_client_test.dart'
     show failsWith;
 import '../helpers/playlists.dart';
 
-const _project = FirebaseProject(id: 'demo-viber', apiKey: 'demo');
+const _project = FirebaseProject(id: 'demo-rejoy', apiKey: 'demo');
 
 /// Sends what is meant for Firebase to its emulators, on this computer.
 class _ToEmulators extends http.BaseClient {

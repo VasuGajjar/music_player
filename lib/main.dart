@@ -10,5 +10,5 @@ Future<void> main() async {
   // Phones only: large screens may ignore this, so layouts still adapt.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   registerLicenses();
-  runApp(ViberApp(dependencies: await Dependencies.live()));
+  runApp(RejoyApp(dependencies: await Dependencies.live()));
 }

@@ -93,7 +93,7 @@ Future<Dependencies> pumpApp(
     ),
   );
   await tester.pumpWidget(
-    ViberApp(dependencies: dependencies, initialLocation: location),
+    RejoyApp(dependencies: dependencies, initialLocation: location),
   );
   await tester.pumpAndSettle();
   return dependencies;

@@ -170,7 +170,7 @@ class _AboutRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Viber', style: context.text.titleSmall),
+            Text('About Rejoy', style: context.text.titleSmall),
             Text(
               'Free software, not affiliated with YouTube',
               style: context.text.bodySmall,
@@ -181,7 +181,7 @@ class _AboutRow extends StatelessWidget {
       TextButton(
         onPressed: () => showLicensePage(
           context: context,
-          applicationName: 'Viber',
+          applicationName: 'Rejoy',
           applicationLegalese:
               'Free software under the GNU General Public License, version 3. '
               'You may use, study, share and change it.\n\n'

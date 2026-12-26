@@ -39,7 +39,7 @@ String syncMessage(SyncState sync) => switch (sync) {
   SyncState(status: SyncStatus.syncing || SyncStatus.off) => 'Syncing…',
   SyncState(status: SyncStatus.waiting) => "Syncs once you're back online.",
   SyncState(status: SyncStatus.failed) =>
-    "Couldn't sync. Viber will try again.",
+    "Couldn't sync. Rejoy will try again.",
   SyncState(tooLong: []) => 'Your playlists are up to date.',
   SyncState(tooLong: [final name]) =>
     '$name is too long to sync, so it stays on this phone.',

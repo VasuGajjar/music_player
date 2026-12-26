@@ -320,11 +320,11 @@ void main() {
       );
       await pumpApp(tester, location: _lateDrive, signedIn: true);
       await open(tester);
-      expect(find.text('viber.example/p/late-drive'), findsOneWidget);
+      expect(find.text('rejoy.example/p/late-drive'), findsOneWidget);
 
       await tester.tap(find.text('Copy link'));
       await tester.pumpAndSettle();
-      expect(copied, 'https://viber.example/p/late-drive');
+      expect(copied, 'https://rejoy.example/p/late-drive');
       expect(find.text('Copied'), findsOneWidget);
     });
 

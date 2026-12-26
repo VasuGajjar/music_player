@@ -14,9 +14,9 @@ import 'ui/player/cubit/player_cubit.dart';
 import 'ui/player/player_actions.dart';
 import 'ui/settings/cubit/settings_cubit.dart';
 
-class ViberApp extends StatefulWidget {
+class RejoyApp extends StatefulWidget {
   /// Takes ownership of [dependencies], and disposes them with the app.
-  const ViberApp({
+  const RejoyApp({
     required this.dependencies,
     super.key,
     this.initialLocation = Routes.home,
@@ -26,10 +26,10 @@ class ViberApp extends StatefulWidget {
   final String initialLocation;
 
   @override
-  State<ViberApp> createState() => _ViberAppState();
+  State<RejoyApp> createState() => _RejoyAppState();
 }
 
-class _ViberAppState extends State<ViberApp> {
+class _RejoyAppState extends State<RejoyApp> {
   late final GoRouter _router = createRouter(
     initialLocation: widget.initialLocation,
   );
@@ -86,7 +86,7 @@ class _ViberAppState extends State<ViberApp> {
           ),
         ],
         child: MaterialApp.router(
-          title: 'Viber',
+          title: 'Rejoy',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.dark,
           routerConfig: _router,

@@ -71,7 +71,7 @@ class _JoinView extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       Text(
-        'Viber',
+        'Rejoy',
         style: context.text.titleMedium!.copyWith(
           fontSize: 18,
           fontWeight: FontWeight.w700,

@@ -11,7 +11,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/full_backup_content"
         tools:targetApi="s"
-        android:label="Viber"
+        android:label="Rejoy"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

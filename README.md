@@ -1,4 +1,4 @@
-# Viber
+# Rejoy
 
 A music player for Android. It plays from YouTube Music, without an account and
 without ads, and is free software.
@@ -114,7 +114,7 @@ every change. `library_merge.dart` has the rules for what wins.
    ```bash
    firebase login
    firebase projects:create your-project-id
-   firebase apps:create WEB Viber --project your-project-id
+   firebase apps:create WEB Rejoy --project your-project-id
    ```
 
 2. Choose where the database will be, in `firebase.json`. It can't be moved
@@ -157,7 +157,7 @@ of accounts use `FakeFirebase`. To check that the real one answers the same way,
 and that the rules keep accounts apart, run its emulators (this needs Java 25):
 
 ```bash
-firebase emulators:exec --project demo-viber "flutter test --tags firebase --run-skipped"
+firebase emulators:exec --project demo-rejoy "flutter test --tags firebase --run-skipped"
 ```
 
 ## Building a release
@@ -165,15 +165,15 @@ firebase emulators:exec --project demo-viber "flutter test --tags firebase --run
 Create a key once, and keep it safe: updates must be signed with the same one.
 
 ```bash
-keytool -genkey -v -keystore ~/viber.jks -keyalg RSA -keysize 2048 -validity 10000 -alias viber
+keytool -genkey -v -keystore ~/rejoy.jks -keyalg RSA -keysize 2048 -validity 10000 -alias rejoy
 ```
 
 Describe it in `android/key.properties`, which git ignores:
 
 ```properties
-storeFile=/home/you/viber.jks
+storeFile=/home/you/rejoy.jks
 storePassword=...
-keyAlias=viber
+keyAlias=rejoy
 keyPassword=...
 ```
 

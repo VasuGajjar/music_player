@@ -7,7 +7,7 @@ import '../../helpers/pump_app.dart';
 void main() {
   testWidgets('tabs switch screens', (tester) async {
     await pumpApp(tester);
-    expect(find.text('Viber'), findsOneWidget);
+    expect(find.text('Rejoy'), findsOneWidget);
 
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
@@ -42,7 +42,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(find.text('Viber'), findsOneWidget);
+    expect(find.text('Rejoy'), findsOneWidget);
   });
 
   testWidgets('system back from a playlist returns to the library', (
@@ -130,13 +130,13 @@ void main() {
   testWidgets('/player with nothing playing lands on Home', (tester) async {
     await pumpApp(tester, location: '/player', playback: const PlaybackState());
 
-    expect(find.text('Viber'), findsOneWidget);
+    expect(find.text('Rejoy'), findsOneWidget);
   });
 
   testWidgets('an unknown address lands on Home', (tester) async {
     await pumpApp(tester, location: '/what/is/this');
 
-    expect(find.text('Viber'), findsOneWidget);
+    expect(find.text('Rejoy'), findsOneWidget);
   });
 
   group('fits a small phone with text at 200%', () {
