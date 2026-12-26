@@ -5,7 +5,9 @@ import 'package:equatable/equatable.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../../../data/repositories/download_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../domain/models/artist.dart';
 import '../../../domain/models/mood.dart';
+import '../../../domain/models/playlist.dart';
 import '../../../domain/models/track.dart';
 import '../../core/cubit/watching_cubit.dart';
 import '../../core/load_status.dart';
@@ -51,6 +53,14 @@ class SearchCubit extends WatchingCubit<SearchState> {
     _typing = Timer(_pause, load);
   }
 
+  /// Looks for [kind] from now on, starting with the current query.
+  void pick(SearchKind kind) {
+    if (kind == state.kind) return;
+    _typing?.cancel();
+    emit(state.copyWith(kind: kind));
+    unawaited(load());
+  }
+
   Future<void> load() async {
     final request = ++_latest;
     unawaited(_loadMoods());
@@ -68,11 +78,22 @@ class SearchCubit extends WatchingCubit<SearchState> {
 
     emit(state.copyWith(offline: false, status: LoadStatus.loading));
     try {
-      final results = state.hasQuery
-          ? await _catalog.search(state.query)
-          : await _catalog.popular();
+      final SearchState found;
+      switch (state.searched) {
+        case SearchKind.songs:
+          final results = state.hasQuery
+              ? await _catalog.search(state.query)
+              : await _catalog.popular();
+          found = state.copyWith(results: results);
+        case SearchKind.artists:
+          final artists = await _catalog.searchArtists(state.query);
+          found = state.copyWith(artists: artists);
+        case SearchKind.playlists:
+          final playlists = await _catalog.searchPlaylists(state.query);
+          found = state.copyWith(playlists: playlists);
+      }
       if (isClosed || request != _latest) return;
-      emit(state.copyWith(status: LoadStatus.ready, results: results));
+      emit(found.copyWith(status: LoadStatus.ready));
     } on Object catch (error, stackTrace) {
       if (isClosed || request != _latest) return;
       addError(error, stackTrace);

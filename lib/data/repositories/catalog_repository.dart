@@ -1,3 +1,5 @@
+import '../../domain/models/artist.dart';
+import '../../domain/models/artist_profile.dart';
 import '../../domain/models/mood.dart';
 import '../../domain/models/playlist.dart';
 import '../../domain/models/track.dart';
@@ -23,6 +25,18 @@ abstract interface class CatalogRepository {
 
   Future<List<Track>> popular();
   Future<List<Track>> search(String query);
+
+  /// Playlists that match [query], by who made them and without their songs.
+  /// See [playlist].
+  Future<List<PlaylistShelf>> searchPlaylists(String query);
+
+  Future<List<Artist>> searchArtists(String query);
+
+  /// An artist with their music, or null if there is none.
+  Future<ArtistProfile?> artist(String id);
+
+  /// Who made [track], as far as they have a page to open. See [artist].
+  Future<List<Artist>> artistsOf(Track track);
 
   /// Songs to offer when filling a playlist: similar to [seed], if given.
   Future<List<Track>> suggestions({Track? seed});

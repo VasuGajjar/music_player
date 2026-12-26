@@ -147,6 +147,7 @@ void main() {
       '/library?show=saved',
       '/library/playlist/late-drive',
       '/library/playlist/yt-late-night-indie',
+      '/search/artist/kite-theory',
       '/player',
       '/join/late-drive',
     ]) {

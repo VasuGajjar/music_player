@@ -140,6 +140,161 @@ void main() {
     expect(find.text('Slow Ferry'), findsOneWidget);
   });
 
+  group('Playlists', () {
+    testWidgets('lists playlists that match instead of songs', (tester) async {
+      await pumpApp(tester, location: '/search');
+      expect(find.text('Playlists'), findsNothing);
+      await _type(tester, 'slow');
+      expect(find.text('Slow Ferry'), findsOneWidget);
+      expect(find.text('Slow mornings'), findsNothing);
+
+      await tester.tap(find.text('Playlists'));
+      await tester.pumpAndSettle();
+      expect(find.text('By YouTube Music'), findsOneWidget);
+      expect(find.text('Slow mornings'), findsOneWidget);
+      expect(find.text('Slow Ferry'), findsNothing);
+
+      await tester.tap(find.text('Songs'));
+      await tester.pumpAndSettle();
+      expect(find.text('Slow Ferry'), findsOneWidget);
+    });
+
+    testWidgets('stays picked while you type on', (tester) async {
+      await pumpApp(tester, location: '/search');
+      await _type(tester, 'slow');
+      await tester.tap(find.text('Playlists'));
+      await _type(tester, 'late');
+
+      expect(find.text('Late night indie'), findsOneWidget);
+      expect(find.text('Slow mornings'), findsNothing);
+    });
+
+    testWidgets('opens a playlist, and Back returns to the results', (
+      tester,
+    ) async {
+      await pumpApp(tester, location: '/search');
+      await _type(tester, 'slow');
+      await tester.tap(find.text('Playlists'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Slow mornings'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 songs, by YouTube Music'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('By YouTube Music'), findsOneWidget);
+      expect(find.text('Slow mornings'), findsOneWidget);
+    });
+
+    testWidgets('no match says what to try', (tester) async {
+      await pumpApp(tester, location: '/search');
+      await _type(tester, 'zzz');
+      await tester.tap(find.text('Playlists'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No playlists match. Try another spelling, or fewer words.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a late answer about songs is ignored', (tester) async {
+      final catalog = _SlowCatalog();
+      await pumpApp(tester, location: '/search', catalog: catalog);
+      await tester.enterText(find.byType(TextField), 'slow');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Playlists'));
+      await tester.pumpAndSettle();
+      catalog.pending['slow']!.complete([SampleCatalog.slowFerry]);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Slow mornings'), findsOneWidget);
+      expect(find.text('Slow Ferry'), findsNothing);
+    });
+
+    testWidgets('going offline falls back to saved songs', (tester) async {
+      final app = await pumpApp(tester, location: '/search');
+      await _type(tester, 'long');
+      await tester.tap(find.text('Playlists'));
+      await tester.pumpAndSettle();
+      await app.settings.setOffline(true);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Playlists'), findsNothing);
+      expect(find.text('Long Way Round'), findsOneWidget);
+    });
+  });
+
+  group('Artists', () {
+    testWidgets('lists artists that match instead of songs', (tester) async {
+      await pumpApp(tester, location: '/search');
+      expect(find.text('Artists'), findsNothing);
+      await _type(tester, 'theory');
+      await tester.tap(find.text('Artists'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kite Theory'), findsOneWidget);
+      expect(find.text('640K monthly audience'), findsOneWidget);
+      expect(find.text('Slow Ferry'), findsNothing);
+    });
+
+    testWidgets('opens a profile, and Back returns to the results', (
+      tester,
+    ) async {
+      await pumpApp(tester, location: '/search');
+      await _type(tester, 'm');
+      await tester.tap(find.text('Artists'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mira Vale'));
+      await tester.pumpAndSettle();
+      expect(find.text('Top songs'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Top songs'), findsNothing);
+      expect(find.text('Mira Vale'), findsOneWidget);
+      expect(find.text('Ines Moreau'), findsWidgets);
+    });
+
+    testWidgets('no match says what to try', (tester) async {
+      await pumpApp(tester, location: '/search');
+      await _type(tester, 'zzz');
+      await tester.tap(find.text('Artists'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No artists match. Try another spelling.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('going offline falls back to saved songs', (tester) async {
+      final app = await pumpApp(tester, location: '/search');
+      await _type(tester, 'kite');
+      await tester.tap(find.text('Artists'));
+      await tester.pumpAndSettle();
+      await app.settings.setOffline(true);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Artists'), findsNothing);
+      expect(find.text('Long Way Round'), findsOneWidget);
+    });
+
+    testWidgets('fits a small phone with text at 200%', (tester) async {
+      await pumpApp(
+        tester,
+        location: '/search',
+        size: smallPhone,
+        textScale: 2,
+      );
+      await _type(tester, 'm');
+      await tester.tap(find.text('Artists'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('offline, lists and searches saved songs only', (tester) async {
     await pumpApp(tester, location: '/search', offline: true);
     expect(find.text('Ready to play'), findsOneWidget);

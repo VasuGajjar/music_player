@@ -6,6 +6,9 @@ import 'app_text_styles.dart';
 abstract final class AppTheme {
   static const _background = Color(0xFF121110);
   static const _surface = Color(0xFF242220);
+
+  /// For what lies on a sheet, which is [_surface] itself.
+  static const _raisedSurface = Color(0xFF3A3632);
   static const _text = Color(0xFFF5F1EA);
   static const _secondaryText = Color(0xFFB8B2A9);
   static const _accent = Color(0xFFF2B441);
@@ -19,6 +22,7 @@ abstract final class AppTheme {
     onSurface: _text,
     onSurfaceVariant: _secondaryText,
     surfaceContainer: _surface,
+    surfaceContainerHigh: _raisedSurface,
     inverseSurface: _text,
     onInverseSurface: _background,
   );

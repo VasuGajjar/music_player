@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 
 import 'track.dart';
@@ -33,6 +35,16 @@ class PlaybackState extends Equatable {
   /// knows.
   Duration? get length => _loadedLength ?? track?.length;
 
+  /// The rest of the queue in the order it will play. After its last song the
+  /// queue starts over, so songs before the current one come last.
+  List<Track> get upNext {
+    final here = queue.indexWhere((t) => t.id == track?.id);
+    return [
+      for (final t in queue.skip(here + 1).followedBy(queue.take(max(here, 0))))
+        if (t.id != track?.id) t,
+    ];
+  }
+
   /// A change of [track] forgets the last one's length.
   PlaybackState copyWith({
     Track? track,
@@ -40,12 +52,13 @@ class PlaybackState extends Equatable {
     bool? buffering,
     Duration? position,
     Duration? length,
+    List<Track>? queue,
   }) => PlaybackState(
     track: track ?? this.track,
     playing: playing ?? this.playing,
     buffering: buffering ?? this.buffering,
     position: position ?? this.position,
-    queue: queue,
+    queue: queue ?? this.queue,
     sourcePlaylistId: sourcePlaylistId,
     loadedLength: length ?? (track == null ? _loadedLength : null),
   );

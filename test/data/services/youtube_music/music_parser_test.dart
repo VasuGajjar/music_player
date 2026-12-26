@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/services/youtube_music/music_parser.dart';
+import 'package:music_player/domain/models/artist.dart';
 import 'package:music_player/domain/models/playlist.dart';
 
 import '../../../helpers/fixtures.dart';
@@ -58,6 +59,143 @@ void main() {
     expect(first.artworkUrl, endsWith('=w544-h544-l90-rj'));
     expect(first.isVideo, isFalse);
     expect(songs, hasLength(4));
+  });
+
+  test('knows which artists made a song', () {
+    const daftPunk = Artist(id: 'UCRr1xG_2WIDs18a6cIiCxeA', name: 'Daft Punk');
+    final songs = parseTracks(musicFixture('search_songs'));
+
+    expect(songs.first.artists, const [
+      daftPunk,
+      Artist(id: 'UCWhpbdGLnR8XtXLr0yl2nYA', name: 'Julian Casablancas'),
+    ]);
+    // Not its album, which is linked right behind.
+    expect(songs[1].artists, const [daftPunk]);
+    expect(parseTracks(musicFixture('radio')).first.artists, const [daftPunk]);
+  });
+
+  test('an artist without a page is only a name', () {
+    final song = parseTracks({
+      'contents': [_row(byline: 'Someone')],
+    }).single;
+
+    expect(song.artist, 'Someone');
+    expect(song.artists, isEmpty);
+  });
+
+  test("gives an album's songs its artist when they name none", () {
+    const artist = Artist(id: 'UC1', name: 'Someone');
+    final song = parseTracks(
+      {
+        'contents': [_row(byline: '')],
+      },
+      artist: 'Someone',
+      artists: const [artist],
+    ).single;
+
+    expect(song.artists, const [artist]);
+  });
+
+  test('reads artists from a search', () {
+    final artists = parseArtists(musicFixture('search_artists'));
+
+    expect(artists, hasLength(5));
+    expect(artists.first.id, 'UCRr1xG_2WIDs18a6cIiCxeA');
+    expect(artists.first.name, 'Daft Punk');
+    expect(artists.first.description, '72.2M monthly audience');
+    // Artists' photos are wide, so they have to be cropped to a square.
+    expect(artists.first.artworkUrl, endsWith('=w544-h544-p-l90-rj'));
+  });
+
+  test('does not take a song or a playlist for an artist', () {
+    expect(parseArtists(musicFixture('search_songs')), isEmpty);
+    expect(parseArtists(musicFixture('search_playlists')), isEmpty);
+  });
+
+  group("an artist's page", () {
+    test('says who it is', () {
+      final artist = parseArtistProfile(musicFixture('artist'), 'UC1')!.artist;
+
+      expect(artist.id, 'UC1');
+      expect(artist.name, 'Daft Punk');
+      expect(artist.description, '72.2M monthly audience');
+      expect(artist.artworkUrl, endsWith('=w544-h544-p-l90-rj'));
+    });
+
+    test('counts subscribers when it has no audience', () {
+      final page = musicFixture('artist');
+      ((page['header']! as Map)['musicImmersiveHeaderRenderer'] as Map).remove(
+        'monthlyListenerCount',
+      );
+
+      expect(
+        parseArtistProfile(page, 'UC1')!.artist.description,
+        '7.24M subscribers',
+      );
+    });
+
+    test('has their top songs, and where the rest are', () {
+      final profile = parseArtistProfile(musicFixture('artist'), 'UC1')!;
+
+      expect(profile.topSongs, hasLength(5));
+      expect(
+        profile.topSongs.first.title,
+        'Instant Crush (feat. Julian Casablancas)',
+      );
+      expect(profile.topSongs.first.artists, hasLength(2));
+      expect(profile.topSongsId, 'OLAK5uy_lNVBcjNtiCwq-n95uoxJ-Gd4vsfMkyZNs');
+    });
+
+    test('has albums and playlists, but no videos', () {
+      final profile = parseArtistProfile(musicFixture('artist'), 'UC1')!;
+
+      expect(
+        [for (final shelf in profile.shelves) shelf.title],
+        ['Albums', 'Singles & EPs', 'Featured on', 'Playlists by Daft Punk'],
+      );
+      expect(
+        profile.shelves.first.playlists.first.name,
+        'Random Access Memories (Drumless Edition)',
+      );
+    });
+
+    test('has similar artists', () {
+      final similar = parseArtistProfile(
+        musicFixture('artist'),
+        'UC1',
+      )!.similar;
+
+      expect([for (final a in similar) a.name], ['White Town', 'Bag Raiders']);
+      expect(similar.first.id, 'UCjct1Am9Wi9tB076rIBrlMg');
+      expect(similar.first.description, '17.5K subscribers');
+      expect(similar.first.artworkUrl, isNotNull);
+    });
+
+    test('without songs or albums is still a page', () {
+      final page = musicFixture('artist')..remove('contents');
+      final profile = parseArtistProfile(page, 'UC1')!;
+
+      expect(profile.artist.name, 'Daft Punk');
+      expect(profile.hasMusic, isFalse);
+      expect(profile.topSongsId, isNull);
+    });
+  });
+
+  test('reads playlists from a search', () {
+    final playlists = parsePlaylists(musicFixture('search_playlists'));
+    final first = playlists.first;
+
+    expect(first.id, 'RDCLAK5uy_n20FRYQXNt1p1wS55Nj2r14IouO5weaYU');
+    expect(first.name, 'Presenting Daft Punk');
+    expect(first.description, 'YouTube Music • 25 songs');
+    expect(first.artworkUrl, endsWith('=w544-h544-l90-rj'));
+    expect(first.source, PlaylistSource.youtubeMusic);
+    expect(playlists, hasLength(2));
+  });
+
+  test('does not take a song in a search for a playlist', () {
+    expect(parsePlaylists(musicFixture('search_songs')), isEmpty);
+    expect(parsePlaylists(musicFixture('search_nothing')), isEmpty);
   });
 
   test('tells songs from videos in a playlist', () {
@@ -125,6 +263,7 @@ void main() {
     final header = parseHeader(musicFixture('playlist'))!;
 
     expect(header.title, 'Jazz Christmas');
+    expect(header.author, 'YouTube Music');
     expect(header.artworkUrl, isNotNull);
     expect(parseContinuation(musicFixture('playlist')), isNotEmpty);
   });
@@ -143,6 +282,7 @@ void main() {
 
     expect(header.title, 'Sheru Bhai Trance');
     expect(header.artist, 'DeeJay Hemant Raj');
+    expect(header.author, isEmpty);
     expect(parseAudioPlaylistId(album), startsWith('OLAK5uy_'));
     expect(parseTracks(musicFixture('album_songs')).single.isVideo, isFalse);
   });
@@ -211,6 +351,9 @@ void main() {
     ]) {
       expect(parseTracks(answer), isEmpty);
       expect(parseShelves(answer), isEmpty);
+      expect(parsePlaylists(answer), isEmpty);
+      expect(parseArtists(answer), isEmpty);
+      expect(parseArtistProfile(answer, 'UC1'), isNull);
       expect(parseHeader(answer), isNull);
       expect(parseContinuation(answer), isNull);
     }

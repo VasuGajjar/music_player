@@ -15,6 +15,7 @@ import '../../helpers/tracks.dart';
 final a = track('a', seconds: 10);
 final b = track('b', seconds: 10);
 final c = track('c', seconds: 10);
+final d = track('d', seconds: 10);
 
 void main() {
   late InMemorySettingsRepository settings;
@@ -56,6 +57,83 @@ void main() {
     expect(now(), 'b');
     expect(player.current.playing, isTrue);
     expect(player.current.position, const Duration(seconds: 3));
+  });
+
+  List<String> upNext() => [for (final t in player.current.upNext) t.id];
+
+  clockTest('up next starts after the current song and wraps around', (
+    tester,
+  ) async {
+    await player.play(b, queue: [a, b, c]);
+
+    expect(upNext(), ['c', 'a']);
+  });
+
+  group('adding to the queue', () {
+    clockTest('puts the song after the rest, before it starts over', (
+      tester,
+    ) async {
+      await player.play(b, queue: [a, b, c], sourcePlaylistId: 'mix');
+
+      expect(player.addToQueue(d), isTrue);
+      expect(upNext(), ['c', 'd', 'a']);
+      expect(now(), 'b');
+      expect(player.current.playing, isTrue);
+      expect(player.current.sourcePlaylistId, 'mix');
+    });
+
+    clockTest('leaves a song alone that is already in it', (tester) async {
+      await player.play(b, queue: [a, b, c]);
+
+      expect(player.addToQueue(c), isFalse);
+      expect(player.addToQueue(b), isFalse);
+      expect(upNext(), ['c', 'a']);
+    });
+
+    clockTest('with an empty player, has the song ready but silent', (
+      tester,
+    ) async {
+      expect(player.addToQueue(a), isTrue);
+      expect(now(), 'a');
+      expect(player.current.playing, isFalse);
+
+      player.addToQueue(b);
+      expect(upNext(), ['b']);
+      expect(await player.toggle(), isTrue);
+      expect(player.current.playing, isTrue);
+    });
+  });
+
+  group('moving a song in the queue', () {
+    clockTest('changes what plays next', (tester) async {
+      await player.play(a, queue: [a, b, c, d]);
+      player.moveUpNext(2, 0);
+      expect(upNext(), ['d', 'b', 'c']);
+      expect(now(), 'a');
+
+      await player.next();
+      expect(now(), 'd');
+      expect(upNext(), ['b', 'c', 'a']);
+    });
+
+    clockTest('keeps songs that were played last in line', (tester) async {
+      await player.play(c, queue: [a, b, c, d]);
+      expect(upNext(), ['d', 'a', 'b']);
+      player.moveUpNext(0, 1);
+      expect(upNext(), ['a', 'd', 'b']);
+
+      // Goes back to the same song as before the move.
+      await player.previous();
+      expect(now(), 'b');
+    });
+
+    clockTest('works when the current song is not in it', (tester) async {
+      await player.play(d, queue: [a, b, c]);
+      player.moveUpNext(0, 2);
+
+      expect(upNext(), ['b', 'c', 'a']);
+      expect(now(), 'd');
+    });
   });
 
   clockTest('next wraps to the start of the queue', (tester) async {
@@ -414,6 +492,16 @@ void main() {
     test('gets the next song ready while one plays', () async {
       await player.play(a, queue: [a, b, c]);
       expect(engine.preloads, ['b']);
+    });
+
+    test('gets another song ready when the queue puts it next', () async {
+      await player.play(a, queue: [a, b, c]);
+      player.moveUpNext(1, 0);
+      expect(engine.preloads, ['b', 'c']);
+
+      // Still the same song next, so nothing to do.
+      player.addToQueue(track('d'));
+      expect(engine.preloads, ['b', 'c']);
     });
   });
 }

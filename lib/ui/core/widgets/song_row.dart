@@ -4,13 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/models/track.dart';
 import '../../player/cubit/player_cubit.dart';
 import '../../player/player_actions.dart';
+import '../../playlist/widgets/add_to_playlist_sheet.dart';
+import '../downloads/download_actions.dart';
 import '../downloads/downloads_cubit.dart';
 import '../theme/theme_context.dart';
+import 'app_icon.dart';
 import 'cover_art.dart';
-import 'save_button.dart';
+import 'round_icon_button.dart';
+import 'saving_ring.dart';
 import 'screen_scroll_view.dart';
+import 'swipe_actions.dart';
 
-/// A song in a list: tap to play the list from here, or save it.
+/// A song in a list. Tap to play the list from here, swipe right to queue the
+/// song, swipe left to save it, or put it on a playlist with the plus.
 class SongRow extends StatelessWidget {
   const SongRow({
     required this.track,
@@ -18,6 +24,7 @@ class SongRow extends StatelessWidget {
     super.key,
     this.sourcePlaylistId,
     this.addedBy,
+    this.swipeRemoves = false,
   });
 
   final Track track;
@@ -27,13 +34,20 @@ class SongRow extends StatelessWidget {
   final String? sourcePlaylistId;
   final String? addedBy;
 
+  /// Whether swiping left takes a saved song off the phone. Only for where it
+  /// is plain to see that the song is saved.
+  final bool swipeRemoves;
+
   @override
   Widget build(BuildContext context) {
     final inset = context.screenInset;
     final isCurrent = context.select(
       (PlayerCubit cubit) => cubit.state.track?.id == track.id,
     );
-    return Row(
+    final removes =
+        swipeRemoves &&
+        context.select((DownloadsCubit cubit) => cubit.state.isSaved(track));
+    final row = Row(
       children: [
         Expanded(
           child: InkWell(
@@ -74,13 +88,39 @@ class SongRow extends StatelessWidget {
             ),
           ),
         ),
+        SavingRing(track: track),
         // The icon is smaller than its touch target, so pull it out to line up
         // with the edge of the content.
         Padding(
           padding: EdgeInsets.only(right: inset - 10),
-          child: SaveButton(track: track),
+          child: RoundIconButton(
+            icon: AppIcons.add,
+            label: 'Add ${track.title} to a playlist',
+            iconSize: 22,
+            foreground: context.colors.onSurfaceVariant,
+            onPressed: () => showAddToPlaylistSheet(context, track),
+          ),
         ),
       ],
+    );
+    return SwipeActions(
+      left: removes
+          ? SwipeAction(
+              icon: AppIcons.remove,
+              label: 'Remove from phone',
+              onSwiped: () => context.toggleSaved(track),
+            )
+          : SwipeAction(
+              icon: AppIcons.save,
+              label: 'Save to phone',
+              onSwiped: () => context.saveSong(track),
+            ),
+      right: SwipeAction(
+        icon: AppIcons.queue,
+        label: 'Add to queue',
+        onSwiped: () => context.queueSong(track),
+      ),
+      child: row,
     );
   }
 }
@@ -99,7 +139,7 @@ class _Subtitle extends StatelessWidget {
     );
     return Text(
       switch (percent) {
-        _ when hasFailed => "Couldn't save. Tap to retry.",
+        _ when hasFailed => "Couldn't save. Swipe left to retry.",
         final percent? when percent < 100 => 'Saving, $percent%',
         _ => [
           track.artist,

@@ -21,11 +21,18 @@ class InnerTubeClient {
   /// Asks for songs only.
   static const _songsFilter = 'EgWKAQIIAWoMEA4QChADEAQQCRAF';
 
+  /// Asks for artists only.
+  static const _artistsFilter = 'EgWKAQIgAWoMEA4QChADEAQQCRAF';
+
+  /// Asks for playlists only: YouTube Music's own, or everybody else's.
+  static const _ownPlaylistsFilter = 'EgeKAQQoADgBagwQDhAKEAMQBBAJEAU%3D';
+  static const _listenersPlaylistsFilter = 'EgeKAQQoAEABagwQDhAKEAMQBBAJEAU%3D';
+
   final http.Client _client;
   final DateTime Function() _now;
 
-  /// A page by its id: `VL` and a playlist's id, an album's id, or one of the
-  /// site's own, such as `FEmusic_home`.
+  /// A page by its id: `VL` and a playlist's id, an album's or artist's id, or
+  /// one of the site's own, such as `FEmusic_home`.
   Future<T> browse<T>(
     String pageId,
     T Function(Json) parse, {
@@ -38,6 +45,18 @@ class InnerTubeClient {
 
   Future<T> searchSongs<T>(String query, T Function(Json) parse) =>
       _post('search', {'query': query, 'params': _songsFilter}, parse);
+
+  Future<T> searchArtists<T>(String query, T Function(Json) parse) =>
+      _post('search', {'query': query, 'params': _artistsFilter}, parse);
+
+  Future<T> searchPlaylists<T>(
+    String query,
+    T Function(Json) parse, {
+    required bool byListeners,
+  }) => _post('search', {
+    'query': query,
+    'params': byListeners ? _listenersPlaylistsFilter : _ownPlaylistsFilter,
+  }, parse);
 
   /// An endless mix that starts from one song.
   Future<T> radio<T>(String trackId, T Function(Json) parse) => _post('next', {

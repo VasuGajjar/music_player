@@ -11,6 +11,7 @@ enum SaveOutcome {
 
   /// Will start once there is a connection it may use.
   waiting,
+  alreadySaved,
   removed,
 
   /// Not even tried, because the app is in offline mode.
@@ -62,6 +63,10 @@ class DownloadsCubit extends WatchingCubit<DownloadsState> {
     }
     return saveAll([track]);
   }
+
+  /// Saves [track] unless it is here. One that failed is tried again.
+  Future<SaveOutcome> save(Track track) async =>
+      state.isSaved(track) ? SaveOutcome.alreadySaved : saveAll([track]);
 
   Future<SaveOutcome> saveAll(List<Track> tracks) async {
     if (_settings.current.offline) return SaveOutcome.offline;

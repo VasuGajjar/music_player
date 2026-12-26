@@ -3,7 +3,10 @@
 A music player for Android. It plays from YouTube Music, without an account and
 without ads, and is free software.
 
-- Browse new releases, moods and playlists, and search for songs
+- Browse new releases, moods and playlists, and search for songs, artists and
+  playlists
+- Artists have a profile with their top songs, albums and playlists: tap the name
+  in the player
 - Songs only: music videos never show up in a search, and sit below the songs in
   playlists
 - Plays in the background, with controls on the lock screen
@@ -35,7 +38,7 @@ lib/
 └── ui/
     ├── core/                 theme, formatters, widgets shared by features
     ├── shell/                tabs and mini player
-    └── home/ search/ mood/ library/ playlist/ player/ join/ settings/
+    └── home/ search/ mood/ artist/ library/ playlist/ player/ join/ settings/
         ├── cubit/            what the screen shows
         └── widgets/          the screen and its parts
 assets/                       covers and icons (SVG), font

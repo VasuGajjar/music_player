@@ -10,6 +10,9 @@ extension DownloadActions on BuildContext {
   Future<void> toggleSaved(Track track) =>
       _report(read<DownloadsCubit>().toggle(track));
 
+  Future<void> saveSong(Track track) =>
+      _report(read<DownloadsCubit>().save(track));
+
   Future<void> saveSongs(List<Track> tracks) =>
       _report(read<DownloadsCubit>().saveAll(tracks));
 
@@ -20,6 +23,8 @@ extension DownloadActions on BuildContext {
         break;
       case SaveOutcome.waiting:
         toast.show("Will save once you're on Wi-Fi.");
+      case SaveOutcome.alreadySaved:
+        toast.show('Already saved on this phone');
       case SaveOutcome.removed:
         toast.show('Removed from this phone');
       case SaveOutcome.offline:

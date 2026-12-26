@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/services/json_models.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
+import 'package:music_player/domain/models/artist.dart';
 import 'package:music_player/domain/models/cover_style.dart';
 import 'package:music_player/domain/models/download.dart';
 import 'package:music_player/domain/models/library.dart';
@@ -21,6 +22,7 @@ void main() {
     cover: CoverStyle.bus,
     artworkUrl: 'https://art.test/v',
     isVideo: true,
+    artists: [Artist(id: 'UC1', name: 'Someone')],
   );
 
   test('tracks come back the same', () {
@@ -76,9 +78,11 @@ void main() {
     final json = trackToJson(SampleCatalog.lowSun)
       ..remove('isVideo')
       ..remove('artworkUrl')
+      ..remove('artists')
       ..remove('mood');
     final track = trackFromJson(json);
     expect((track.isVideo, track.artworkUrl, track.mood), (false, null, ''));
+    expect(track.artists, isEmpty);
     expect(settingsFromJson(<String, Object?>{}), const Settings());
   });
 }

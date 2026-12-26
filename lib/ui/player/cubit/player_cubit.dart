@@ -1,8 +1,10 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../data/repositories/catalog_repository.dart';
 import '../../../data/repositories/library_repository.dart';
 import '../../../data/repositories/playback_repository.dart';
 import '../../../data/repositories/session_repository.dart';
+import '../../../domain/models/artist.dart';
 import '../../../domain/models/playback_state.dart';
 import '../../../domain/models/track.dart';
 import '../../core/cubit/watching_cubit.dart';
@@ -28,11 +30,8 @@ class PlayerState extends Equatable {
   Duration? get length => playback.length;
   Duration get position => playback.position;
 
-  /// The rest of the queue, without the current song.
-  List<Track> get upNext => [
-    for (final t in playback.queue)
-      if (t.id != track?.id) t,
-  ];
+  /// See [PlaybackState.upNext].
+  List<Track> get upNext => playback.upNext;
 
   @override
   List<Object?> get props => [playback, liked, shareablePlaylistId];
@@ -40,7 +39,7 @@ class PlayerState extends Equatable {
 
 /// The song in the player, wherever in the app it is shown.
 class PlayerCubit extends WatchingCubit<PlayerState> {
-  PlayerCubit(this._playback, this._library, this._session)
+  PlayerCubit(this._playback, this._library, this._session, this._catalog)
     : super(_compose(_playback, _library, _session)) {
     watch([
       _playback.changes,
@@ -52,6 +51,7 @@ class PlayerCubit extends WatchingCubit<PlayerState> {
   final PlaybackRepository _playback;
   final LibraryRepository _library;
   final SessionRepository _session;
+  final CatalogRepository _catalog;
 
   static PlayerState _compose(
     PlaybackRepository playback,
@@ -81,12 +81,29 @@ class PlayerCubit extends WatchingCubit<PlayerState> {
   Future<bool> playAll(List<Track> tracks, {String? sourcePlaylistId}) =>
       _playback.playAll(tracks, sourcePlaylistId: sourcePlaylistId);
 
+  /// See [PlaybackRepository.addToQueue].
+  bool addToQueue(Track track) => _playback.addToQueue(track);
+
+  /// See [PlaybackRepository.moveUpNext].
+  void moveUpNext(int from, int to) => _playback.moveUpNext(from, to);
+
   /// See [PlaybackRepository.toggle].
   Future<bool> toggle() => _playback.toggle();
 
   Future<void> next() => _playback.next();
   Future<void> previous() => _playback.previous();
   Future<void> seek(Duration position) => _playback.seek(position);
+
+  /// Who made [track], or null if that can't be found out right now. See
+  /// [CatalogRepository.artistsOf].
+  Future<List<Artist>?> artistsOf(Track track) async {
+    try {
+      return await _catalog.artistsOf(track);
+    } on Object catch (error, stackTrace) {
+      if (!isClosed) addError(error, stackTrace);
+      return null;
+    }
+  }
 
   Future<void> toggleLike() async {
     if (state.track case final track?) await _library.toggleLike(track.id);

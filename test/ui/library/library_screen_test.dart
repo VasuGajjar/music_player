@@ -26,8 +26,7 @@ void main() {
 
   testWidgets('removing a song updates the list and says so', (tester) async {
     await pumpApp(tester, location: '/library?show=saved');
-    await tester.tap(find.byTooltip('Remove Night Bus 42 from phone'));
-    await tester.pumpAndSettle();
+    await swipe(tester, 'Night Bus 42', right: false);
 
     expect(find.text('Removed from this phone'), findsOneWidget);
     expect(find.text('3 songs ready offline'), findsOneWidget);
@@ -45,14 +44,13 @@ void main() {
         Download(track: SampleCatalog.lowSun, percent: 40, hasFailed: true),
       ],
     );
-    expect(find.text("Couldn't save. Tap to retry."), findsOneWidget);
+    expect(find.text("Couldn't save. Swipe left to retry."), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Save Low Sun to phone'));
-    await tester.pump();
+    await swipe(tester, 'Low Sun', right: false);
     expect(app.downloads.current['low-sun']!.hasFailed, isFalse);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Remove Low Sun from phone'), findsOneWidget);
+    expect(find.text('1 song ready offline'), findsOneWidget);
   });
 
   testWidgets('with nothing saved, explains how to save', (tester) async {
@@ -60,9 +58,7 @@ void main() {
 
     expect(find.text('0 songs ready offline'), findsOneWidget);
     expect(
-      find.text(
-        'Nothing saved yet. Tap the arrow beside a song to keep it here.',
-      ),
+      find.text('Nothing saved yet. Swipe a song left to keep it here.'),
       findsOneWidget,
     );
 

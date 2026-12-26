@@ -1,3 +1,4 @@
+import '../../domain/models/artist.dart';
 import '../../domain/models/cover_style.dart';
 import '../../domain/models/download.dart';
 import '../../domain/models/library.dart';
@@ -83,6 +84,35 @@ abstract final class SampleCatalog {
     nightBus42,
     lowSun,
     longWayRound,
+  ];
+
+  static const artists = [
+    Artist(
+      id: 'mira-vale',
+      name: 'Mira Vale',
+      description: '1.2M monthly audience',
+    ),
+    Artist(
+      id: 'kite-theory',
+      name: 'Kite Theory',
+      description: '640K monthly audience',
+    ),
+    Artist(
+      id: 'arun-and-the-tides',
+      name: 'Arun and the Tides',
+      description: '2.1M monthly audience',
+    ),
+    Artist(id: 'halden', name: 'Halden', description: '18.4K monthly audience'),
+    Artist(
+      id: 'ines-moreau',
+      name: 'Ines Moreau',
+      description: '310K monthly audience',
+    ),
+    Artist(
+      id: 'paper-motel',
+      name: 'Paper Motel',
+      description: '92K subscribers',
+    ),
   ];
 
   static final newReleases = [

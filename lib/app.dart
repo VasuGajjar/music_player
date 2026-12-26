@@ -66,7 +66,8 @@ class _ViberAppState extends State<ViberApp> {
           BlocProvider(create: (_) => SettingsCubit(d.settings, d.session)),
           BlocProvider(create: (_) => DownloadsCubit(d.downloads, d.settings)),
           BlocProvider(
-            create: (_) => PlayerCubit(d.playback, d.library, d.session),
+            create: (_) =>
+                PlayerCubit(d.playback, d.library, d.session, d.catalog),
           ),
         ],
         child: MaterialApp.router(

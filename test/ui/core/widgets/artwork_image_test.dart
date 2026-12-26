@@ -10,6 +10,11 @@ void main() {
     expect(artworkUrlFor(google, pixels: 900), endsWith('=w544-h544-l90-rj'));
   });
 
+  test('keeps a wide photo cropped to a square', () {
+    const photo = 'https://lh3.googleusercontent.com/abc=w544-h544-p-l90-rj';
+    expect(artworkUrlFor(photo, pixels: 100), endsWith('=w120-h120-p-l90-rj'));
+  });
+
   test('leaves other pictures alone', () {
     const still = 'https://i.ytimg.com/vi/x/hqdefault.jpg?sqp=a&rs=b';
     expect(artworkUrlFor(still, pixels: 100), still);

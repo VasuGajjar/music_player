@@ -48,12 +48,16 @@ class ShelfItem extends StatelessWidget {
     required this.onTap,
     super.key,
     this.artworkUrl,
+    this.isRound = false,
   });
 
   static const _size = 148.0;
 
   final CoverStyle cover;
   final String? artworkUrl;
+
+  /// Whether the cover is a circle, as for artists.
+  final bool isRound;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -71,7 +75,7 @@ class ShelfItem extends StatelessWidget {
             style: cover,
             artworkUrl: artworkUrl,
             size: _size,
-            radius: 6,
+            radius: isRound ? _size / 2 : 6,
           ),
           const SizedBox(height: 10),
           Text(

@@ -107,3 +107,13 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   );
   await tester.pumpAndSettle();
 }
+
+/// Swipes the row of the song called [title] far enough to do something.
+Future<void> swipe(
+  WidgetTester tester,
+  String title, {
+  required bool right,
+}) async {
+  await tester.drag(find.text(title).last, Offset(right ? 150 : -150, 0));
+  await tester.pumpAndSettle();
+}

@@ -37,6 +37,11 @@ extension PlayerActions on BuildContext {
     if (!played) toast.show('Nothing to play yet');
   }
 
+  void queueSong(Track track) {
+    final added = read<PlayerCubit>().addToQueue(track);
+    read<ToastCubit>().show(added ? 'Added to queue' : 'Already in the queue');
+  }
+
   Future<void> togglePlayback() async {
     final toast = read<ToastCubit>();
     if (!await read<PlayerCubit>().toggle()) toast.show(_notSaved);

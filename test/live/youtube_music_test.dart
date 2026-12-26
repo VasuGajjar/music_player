@@ -34,6 +34,49 @@ void main() {
     }
   });
 
+  test('search finds playlists that open', () async {
+    for (final query in ['daft punk', 'arijit singh', 'lofi rain']) {
+      final shelves = await catalogue.searchPlaylists(query);
+      expect(shelves, hasLength(2), reason: query);
+      for (final shelf in shelves) {
+        expect(shelf.playlists, isNotEmpty, reason: '$query, ${shelf.title}');
+        final playlist = await catalogue.playlist(shelf.playlists.first.id);
+        expect(playlist!.tracks, isNotEmpty, reason: playlist.name);
+        expect(playlist.description, startsWith('by '), reason: playlist.name);
+      }
+    }
+  });
+
+  test('search finds artists, whose pages open', () async {
+    for (final query in ['daft punk', 'arijit singh', 'white town']) {
+      final artists = await catalogue.searchArtists(query);
+      expect(artists.first.name.toLowerCase(), query);
+      expect(artists.first.description, isNotEmpty, reason: query);
+      expect(artists.first.artworkUrl, isNotNull, reason: query);
+
+      final profile = (await catalogue.artist(artists.first.id))!;
+      expect(profile.artist.name.toLowerCase(), query);
+      expect(profile.artist.description, isNotEmpty, reason: query);
+      expect(profile.topSongs, hasLength(5), reason: query);
+      expect(profile.topSongs.any((t) => t.isVideo), isFalse, reason: query);
+      expect(profile.shelves.length, greaterThan(2), reason: query);
+      expect(profile.similar, isNotEmpty, reason: query);
+
+      final all = (await catalogue.playlist(profile.topSongsId!))!;
+      expect(all.tracks.length, greaterThan(20), reason: query);
+      expect(all.tracks.first.id, profile.topSongs.first.id, reason: query);
+    }
+  });
+
+  test('songs know their artists', () async {
+    for (final query in ['daft punk', 'arijit singh']) {
+      final songs = await catalogue.search(query);
+      expect(songs.where((t) => t.artists.isEmpty), isEmpty, reason: query);
+      final artist = (await catalogue.artistsOf(songs.first)).first;
+      expect((await catalogue.artist(artist.id))!.hasMusic, isTrue);
+    }
+  });
+
   test('home and explore fill their shelves', () async {
     final (moods, releases, curated, popular) = await (
       catalogue.moods(),

@@ -7,6 +7,7 @@ enum AppIcons {
   add,
   back,
   close,
+  drag,
   home,
   library,
   like,
@@ -16,8 +17,8 @@ enum AppIcons {
   play,
   previous,
   queue,
+  remove,
   save,
-  savedArrow('saved_arrow'),
   search,
   searchField('search_field');
 

@@ -18,7 +18,7 @@ class PlaylistsShelf extends StatelessWidget {
   final String title;
   final List<Playlist> playlists;
 
-  /// The address of the page this is on. See [Routes.playlist].
+  /// The address of the page this is on, or of its tab. See [Routes.playlist].
   final String under;
 
   @override
@@ -33,7 +33,8 @@ class PlaylistsShelf extends StatelessWidget {
           subtitle: playlist.description.isEmpty
               ? songCount(playlist.entries.length)
               : playlist.description,
-          onTap: () => context.go(Routes.playlist(playlist.id, under: under)),
+          // Pushed, so Back returns here however this page was reached.
+          onTap: () => context.push(Routes.playlist(playlist.id, under: under)),
         ),
     ],
   );

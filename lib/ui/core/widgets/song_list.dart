@@ -16,6 +16,7 @@ class SongList extends StatelessWidget {
     this.queue,
     this.sourcePlaylistId,
     this.addedBy = const {},
+    this.swipeRemoves = false,
   });
 
   final List<Track> tracks;
@@ -28,6 +29,9 @@ class SongList extends StatelessWidget {
 
   /// Who added each song, by track id.
   final Map<String, String> addedBy;
+
+  /// Whether swiping a saved song left takes it off the phone.
+  final bool swipeRemoves;
 
   @override
   Widget build(BuildContext context) => SliverMainAxisGroup(
@@ -63,6 +67,7 @@ class SongList extends StatelessWidget {
               queue: queue ?? tracks,
               sourcePlaylistId: sourcePlaylistId,
               addedBy: addedBy[track.id],
+              swipeRemoves: swipeRemoves,
             );
           },
         ),

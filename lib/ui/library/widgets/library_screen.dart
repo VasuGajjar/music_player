@@ -10,7 +10,7 @@ import '../../core/downloads/downloads_cubit.dart';
 import '../../core/formatters.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_icon.dart';
-import '../../core/widgets/pill_button.dart';
+import '../../core/widgets/choice_pills.dart';
 import '../../core/widgets/round_icon_button.dart';
 import '../../core/widgets/screen_header.dart';
 import '../../core/widgets/screen_scroll_view.dart';
@@ -54,7 +54,15 @@ class _LibraryView extends StatelessWidget {
           ),
         ),
       ),
-      ScreenSection(bottom: 20, child: _Segments(showSaved: showSaved)),
+      ScreenSection(
+        bottom: 20,
+        child: ChoicePills(
+          labels: const {false: 'Playlists', true: 'Saved on phone'},
+          picked: showSaved,
+          onPicked: (saved) =>
+              context.go(saved ? Routes.saved : Routes.library),
+        ),
+      ),
       if (showSaved) const _SavedSongs() else const _Playlists(),
     ],
   );
@@ -68,32 +76,6 @@ class _LibraryView extends StatelessWidget {
     if (playlist == null || !context.mounted) return;
     context.go(Routes.playlist(playlist.id));
     unawaited(showAddSongsSheet(context, playlist.id));
-  }
-}
-
-class _Segments extends StatelessWidget {
-  const _Segments({required this.showSaved});
-
-  final bool showSaved;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget segment(String label, String route, {required bool selected}) =>
-        PillButton(
-          label: label,
-          selected: selected,
-          background: selected ? context.colors.inverseSurface : null,
-          foreground: selected ? context.colors.onInverseSurface : null,
-          onPressed: () => context.go(route),
-        );
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        segment('Playlists', Routes.library, selected: !showSaved),
-        segment('Saved on phone', Routes.saved, selected: showSaved),
-      ],
-    );
   }
 }
 
@@ -157,8 +139,8 @@ class _SavedSongs extends StatelessWidget {
         ),
         SongList(
           tracks: downloads.onPhone,
-          emptyText:
-              'Nothing saved yet. Tap the arrow beside a song to keep it here.',
+          swipeRemoves: true,
+          emptyText: 'Nothing saved yet. Swipe a song left to keep it here.',
         ),
       ],
     );

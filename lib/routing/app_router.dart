@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../ui/artist/widgets/artist_screen.dart';
 import '../ui/home/widgets/home_screen.dart';
 import '../ui/join/widgets/join_screen.dart';
 import '../ui/library/widgets/library_screen.dart';
@@ -33,7 +34,7 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
               path: Routes.home,
               pageBuilder: (context, state) =>
                   MaterialPage(key: state.pageKey, child: const HomeScreen()),
-              routes: [_playlistRoute()],
+              routes: [_playlistRoute(), _artistRoute()],
             ),
           ],
         ),
@@ -55,6 +56,8 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
                   ),
                   routes: [_playlistRoute()],
                 ),
+                _playlistRoute(),
+                _artistRoute(),
               ],
             ),
           ],
@@ -71,7 +74,7 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
                       Routes.showSaved,
                 ),
               ),
-              routes: [_playlistRoute()],
+              routes: [_playlistRoute(), _artistRoute()],
             ),
           ],
         ),
@@ -102,6 +105,14 @@ GoRoute _playlistRoute() => GoRoute(
   pageBuilder: (context, state) => MaterialPage(
     key: state.pageKey,
     child: PlaylistScreen(id: state.pathParameters['id']!),
+  ),
+);
+
+GoRoute _artistRoute() => GoRoute(
+  path: 'artist/:id',
+  pageBuilder: (context, state) => MaterialPage(
+    key: state.pageKey,
+    child: ArtistScreen(id: state.pathParameters['id']!),
   ),
 );
 

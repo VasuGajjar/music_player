@@ -184,6 +184,209 @@ void main() {
     expect(app.playback.current.sourcePlaylistId, 'late-drive');
   });
 
+  group('Up next', () {
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text(text),
+    );
+
+    /// The songs in the sheet, from top to bottom.
+    List<String> order(WidgetTester tester) {
+      final songs = [
+        for (final track in SampleCatalog.tracks)
+          if (inSheet(track.title).evaluate().isNotEmpty) track.title,
+      ];
+      double top(String title) => tester.getTopLeft(inSheet(title)).dy;
+      return songs..sort((a, b) => top(a).compareTo(top(b)));
+    }
+
+    Future<void> drag(WidgetTester tester, String title, double by) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byTooltip('Move $title')),
+      );
+      // In steps, as a finger would.
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(Offset(0, by / 10));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('lists songs in the order they will play', (tester) async {
+      await pumpApp(
+        tester,
+        location: '/player',
+        playback: PlaybackState(
+          track: SampleCatalog.monsoonRadio,
+          queue: SampleCatalog.library.own.first.tracks,
+        ),
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+
+      expect(order(tester), [
+        'Long Way Round',
+        'Paper Lanterns',
+        'Night Bus 42',
+        'Second Storey',
+      ]);
+    });
+
+    testWidgets('tapping anywhere on a song plays it, without a button', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        location: '/player',
+        playback: _fromLateDrive,
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+      expect(inSheet('Play'), findsNothing);
+
+      final handle = tester.getRect(find.byTooltip('Move Long Way Round'));
+      await tester.tapAt(handle.centerLeft - const Offset(10, 0));
+      await tester.pumpAndSettle();
+      expect(app.playback.current.track, SampleCatalog.longWayRound);
+    });
+
+    testWidgets('dragging a song down makes it play later', (tester) async {
+      final app = await pumpApp(
+        tester,
+        location: '/player',
+        playback: _fromLateDrive,
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+      await drag(tester, 'Second Storey', 130);
+
+      const moved = [
+        'Monsoon Radio',
+        'Long Way Round',
+        'Second Storey',
+        'Paper Lanterns',
+      ];
+      expect(order(tester), moved);
+      expect([for (final t in app.playback.current.upNext) t.title], moved);
+      expect(app.playback.current.track, SampleCatalog.nightBus42);
+    });
+
+    testWidgets('dragging a song to the top plays it next', (tester) async {
+      final app = await pumpApp(
+        tester,
+        location: '/player',
+        playback: _fromLateDrive,
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+      await drag(tester, 'Paper Lanterns', -300);
+      expect(order(tester).first, 'Paper Lanterns');
+
+      await app.playback.next();
+      await tester.pumpAndSettle();
+      expect(app.playback.current.track, SampleCatalog.paperLanterns);
+    });
+
+    testWidgets('a long press on the song itself drags it too', (tester) async {
+      final app = await pumpApp(
+        tester,
+        location: '/player',
+        playback: _fromLateDrive,
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(inSheet('Monsoon Radio')),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await gesture.moveBy(const Offset(0, -40));
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -40));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(app.playback.current.upNext.first, SampleCatalog.monsoonRadio);
+      expect(find.byType(BottomSheet), findsOneWidget);
+    });
+
+    testWidgets('a song change in the middle of a drag moves nothing', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        location: '/player',
+        playback: _fromLateDrive,
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byTooltip('Move Paper Lanterns')),
+      );
+      await gesture.moveBy(const Offset(0, -40));
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -80));
+      await tester.pump();
+      await app.playback.next();
+      await tester.pump();
+      await gesture.moveBy(const Offset(0, -20));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        app.playback.current.queue,
+        SampleCatalog.library.own.first.tracks,
+      );
+    });
+
+    testWidgets('scrolls through a queue longer than the sheet', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        location: '/player',
+        size: smallPhone,
+        textScale: 2,
+        playback: PlaybackState(
+          track: SampleCatalog.nightBus42,
+          queue: SampleCatalog.tracks,
+        ),
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        inSheet('Salt on the Window'),
+        100,
+        scrollable: find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(Scrollable),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('with nothing queued, says how to add songs', (tester) async {
+      await pumpApp(
+        tester,
+        location: '/player',
+        playback: const PlaybackState(
+          track: SampleCatalog.nightBus42,
+          queue: [SampleCatalog.nightBus42],
+        ),
+      );
+      await tester.tap(find.byTooltip('Up next'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Nothing queued. Swipe a song right to add it.'),
+        findsOneWidget,
+      );
+    });
+  });
+
   testWidgets('closing returns to where you were', (tester) async {
     await pumpApp(tester, location: '/search');
     await tester.tap(find.bySemanticsLabel(RegExp('Open player')));

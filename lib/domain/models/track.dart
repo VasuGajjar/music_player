@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'artist.dart';
 import 'cover_style.dart';
 
 class Track extends Equatable {
@@ -12,11 +13,18 @@ class Track extends Equatable {
     this.mood = '',
     this.artworkUrl,
     this.isVideo = false,
+    this.artists = const [],
   });
 
   final String id;
   final String title;
+
+  /// Who made it, as one line: "Daft Punk & Julian Casablancas".
   final String artist;
+
+  /// Those in [artist] who have a page. Empty when that isn't known, as for
+  /// songs saved by an older version of the app.
+  final List<Artist> artists;
 
   /// Null when the list it came from didn't say.
   final Duration? length;
@@ -42,6 +50,7 @@ class Track extends Equatable {
     cover: cover,
     artworkUrl: url,
     isVideo: isVideo,
+    artists: artists,
   );
 
   @override
@@ -54,5 +63,6 @@ class Track extends Equatable {
     cover,
     artworkUrl,
     isVideo,
+    artists,
   ];
 }

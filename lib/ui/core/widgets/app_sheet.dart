@@ -16,6 +16,19 @@ Future<T?> showAppSheet<T>(
   required String title,
   required WidgetBuilder builder,
   String closeLabel = 'Done',
+}) => showAppSliverSheet(
+  context,
+  title: title,
+  closeLabel: closeLabel,
+  builder: (context) => SliverToBoxAdapter(child: builder(context)),
+);
+
+/// The same, for a sheet whose content is a sliver, such as a long list.
+Future<T?> showAppSliverSheet<T>(
+  BuildContext context, {
+  required String title,
+  required WidgetBuilder builder,
+  String closeLabel = 'Done',
 }) => showModalBottomSheet<T>(
   context: Navigator.of(context, rootNavigator: true).context,
   isScrollControlled: true,
@@ -23,7 +36,7 @@ Future<T?> showAppSheet<T>(
   builder: (context) => _AppSheet(
     title: title,
     closeLabel: closeLabel,
-    child: Builder(builder: builder),
+    sliver: Builder(builder: builder),
   ),
 );
 
@@ -31,12 +44,12 @@ class _AppSheet extends StatelessWidget {
   const _AppSheet({
     required this.title,
     required this.closeLabel,
-    required this.child,
+    required this.sliver,
   });
 
   final String title;
   final String closeLabel;
-  final Widget child;
+  final Widget sliver;
 
   @override
   Widget build(BuildContext context) {
@@ -47,40 +60,43 @@ class _AppSheet extends StatelessWidget {
       padding: EdgeInsets.only(bottom: keyboard),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: min(_maxHeight, room)),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            keyboard > 0 ? 20 : max(28, padding.bottom + 12),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 18,
-            children: [
-              Row(
-                spacing: 12,
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(title, style: context.text.headlineSmall),
+        child: CustomScrollView(
+          shrinkWrap: true,
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(title, style: context.text.headlineSmall),
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    // The word can be narrower than its touch area.
-                    style: TextButton.styleFrom(
-                      alignment: AlignmentDirectional.centerEnd,
+                    TextButton(
+                      // The word can be narrower than its touch area.
+                      style: TextButton.styleFrom(
+                        alignment: AlignmentDirectional.centerEnd,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(closeLabel),
                     ),
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(closeLabel),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              child,
-            ],
-          ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                0,
+                20,
+                keyboard > 0 ? 20 : max(28, padding.bottom + 12),
+              ),
+              sliver: sliver,
+            ),
+          ],
         ),
       ),
     );

@@ -7,7 +7,8 @@ import 'package:flutter/widgets.dart';
 /// in a file already.
 ///
 /// Google's picture servers scale to order: `...=w544-h544-l90-rj` asks for 544
-/// pixels. [pixels] picks the smallest usual size that is large enough.
+/// pixels, and `-p` to crop to a square instead of fitting inside one. [pixels]
+/// picks the smallest usual size that is large enough.
 ImageProvider artworkImage(String url, {required double pixels}) =>
     url.startsWith('file:')
     ? FileImage(File.fromUri(Uri.parse(url)))
@@ -15,8 +16,11 @@ ImageProvider artworkImage(String url, {required double pixels}) =>
 
 String artworkUrlFor(String url, {required double pixels}) {
   final size = _sizes.firstWhere((s) => s >= pixels, orElse: () => _sizes.last);
-  return url.replaceFirst(_sizeSuffix, '=w$size-h$size-l90-rj');
+  return url.replaceFirstMapped(
+    _sizeSuffix,
+    (match) => '=w$size-h$size${match[1] ?? ''}-l90-rj',
+  );
 }
 
 const _sizes = [120, 226, 544];
-final _sizeSuffix = RegExp(r'=w\d+-h\d+.*$');
+final _sizeSuffix = RegExp(r'=w\d+-h\d+(-p)?.*$');

@@ -18,6 +18,7 @@ import '../../core/widgets/round_icon_button.dart';
 import '../../playlist/widgets/share_sheet.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../cubit/player_cubit.dart';
+import 'artist_name.dart';
 import 'player_controls.dart';
 import 'queue_sheet.dart';
 import 'seek_bar.dart';
@@ -82,7 +83,6 @@ class _PlayerLayout extends StatelessWidget {
                 child: Column(
                   children: [
                     _TitleRow(track: track),
-                    const SizedBox(height: 4),
                     const SeekBar(),
                     const SizedBox(height: 8),
                     const PlayerControls(),
@@ -177,7 +177,6 @@ class _TitleRow extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
             children: [
               Semantics(
                 header: true,
@@ -188,12 +187,7 @@ class _TitleRow extends StatelessWidget {
                   style: context.text.headlineLarge,
                 ),
               ),
-              Text(
-                track.artist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.bodyLarge,
-              ),
+              ArtistName(track: track),
             ],
           ),
         ),

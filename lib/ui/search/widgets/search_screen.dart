@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/models/artist.dart';
+import '../../../domain/models/playlist.dart';
 import '../../../routing/routes.dart';
 import '../../core/load_status.dart';
+import '../../core/theme/theme_context.dart';
+import '../../core/widgets/choice_pills.dart';
 import '../../core/widgets/load_message.dart';
+import '../../core/widgets/playlists_shelf.dart';
 import '../../core/widgets/screen_header.dart';
 import '../../core/widgets/screen_scroll_view.dart';
 import '../../core/widgets/song_list.dart';
 import '../cubit/search_cubit.dart';
+import 'artist_row.dart';
 import 'mood_grid.dart';
 import 'search_field.dart';
 
@@ -59,9 +65,22 @@ class _SearchViewState extends State<_SearchView> {
       slivers: [
         const ScreenSection(bottom: 20, child: ScreenHeader(title: 'Search')),
         ScreenSection(
-          bottom: state.hasQuery ? 24 : 20,
+          bottom: state.hasQuery && !state.hasKinds ? 24 : 20,
           child: SearchField(controller: _controller),
         ),
+        if (state.hasKinds)
+          ScreenSection(
+            bottom: 16,
+            child: ChoicePills(
+              labels: const {
+                SearchKind.songs: 'Songs',
+                SearchKind.artists: 'Artists',
+                SearchKind.playlists: 'Playlists',
+              },
+              picked: state.kind,
+              onPicked: cubit.pick,
+            ),
+          ),
         if (!state.hasQuery && !state.offline && state.moods.isNotEmpty)
           ScreenSection(
             bottom: 24,
@@ -75,17 +94,23 @@ class _SearchViewState extends State<_SearchView> {
           LoadStatus.failure => ScreenSection(
             child: LoadFailureMessage(onRetry: cubit.load),
           ),
-          LoadStatus.ready => SongList(
-            title: _title(state),
-            tracks: state.results,
-            emptyText: _emptyText(state),
-          ),
+          LoadStatus.ready => switch (state.searched) {
+            SearchKind.songs => SongList(
+              title: _title(state),
+              tracks: state.results,
+              emptyText: _emptyText(state),
+            ),
+            SearchKind.artists => _Artists(artists: state.artists),
+            SearchKind.playlists => _Playlists(shelves: state.playlists),
+          },
         },
       ],
     );
   }
 
-  static String _title(SearchState state) {
+  /// The picked pill says it already.
+  static String? _title(SearchState state) {
+    if (state.hasKinds) return null;
     if (state.hasQuery) return 'Songs';
     return state.offline ? 'Ready to play' : 'Popular right now';
   }
@@ -98,4 +123,60 @@ class _SearchViewState extends State<_SearchView> {
         ? 'No saved songs match. Go online to search everything.'
         : 'Nothing saved yet. Go online and save a few songs.';
   }
+}
+
+/// Artists that match, best first.
+class _Artists extends StatelessWidget {
+  const _Artists({required this.artists});
+
+  final List<Artist> artists;
+
+  @override
+  Widget build(BuildContext context) => artists.isEmpty
+      ? const _NoMatch('No artists match. Try another spelling.')
+      : SliverList.builder(
+          itemCount: artists.length,
+          itemBuilder: (context, index) => ArtistRow(artist: artists[index]),
+        );
+}
+
+/// Playlists that match, on a shelf for each kind of maker.
+class _Playlists extends StatelessWidget {
+  const _Playlists({required this.shelves});
+
+  final List<PlaylistShelf> shelves;
+
+  @override
+  Widget build(BuildContext context) => shelves.isEmpty
+      ? const _NoMatch(
+          'No playlists match. Try another spelling, or fewer words.',
+        )
+      : SliverList.separated(
+          itemCount: shelves.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 28),
+          itemBuilder: (context, index) => PlaylistsShelf(
+            title: shelves[index].title,
+            playlists: shelves[index].playlists,
+            under: Routes.search,
+          ),
+        );
+}
+
+class _NoMatch extends StatelessWidget {
+  const _NoMatch(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ScreenSection(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        text,
+        style: context.text.bodyMedium!.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
+      ),
+    ),
+  );
 }

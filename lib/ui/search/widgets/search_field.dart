@@ -28,14 +28,14 @@ class SearchField extends StatelessWidget {
           AppIcon(AppIcons.searchField, size: 20, color: ink),
           Expanded(
             child: Semantics(
-              label: 'Search songs and artists',
+              label: 'Search songs, artists and playlists',
               child: TextField(
                 controller: controller,
                 textInputAction: TextInputAction.search,
                 cursorColor: ink,
                 style: style,
                 decoration: InputDecoration.collapsed(
-                  hintText: 'Songs or artists',
+                  hintText: 'Songs, artists or playlists',
                   hintStyle: style.copyWith(
                     color: context.appColors.hintOnLight,
                   ),

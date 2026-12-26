@@ -1,3 +1,4 @@
+import '../../domain/models/artist.dart';
 import '../../domain/models/cover_style.dart';
 import '../../domain/models/download.dart';
 import '../../domain/models/library.dart';
@@ -17,6 +18,9 @@ Map<String, Object?> trackToJson(Track track) => {
   'cover': track.cover.name,
   'artworkUrl': track.artworkUrl,
   'isVideo': track.isVideo,
+  'artists': [
+    for (final artist in track.artists) {'id': artist.id, 'name': artist.name},
+  ],
 };
 
 Track trackFromJson(Object? json) {
@@ -32,6 +36,10 @@ Track trackFromJson(Object? json) {
     cover: _coverFromJson(map['cover'], id),
     artworkUrl: map['artworkUrl'] as String?,
     isVideo: map['isVideo'] as bool? ?? false,
+    artists: [
+      for (final artist in _list(map['artists']).cast<Map<String, Object?>>())
+        Artist(id: artist['id']! as String, name: artist['name']! as String),
+    ],
   );
 }
 

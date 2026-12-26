@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/track.dart';
 import '../theme/theme_context.dart';
-import 'cover_art.dart';
+import 'action_row.dart';
 
-/// Songs in a sheet, each with the same thing to do: "Add" or "Play".
+/// Songs in a sheet, each with the same thing to do, such as "Add".
 class TrackActionList extends StatelessWidget {
   const TrackActionList({
     required this.tracks,
@@ -30,50 +30,15 @@ class TrackActionList extends StatelessWidget {
     return Column(
       children: [
         for (final track in tracks)
-          _Row(track: track, action: action, onTap: () => onTap(track)),
+          ActionRow(
+            cover: track.cover,
+            artworkUrl: track.artworkUrl,
+            title: track.title,
+            subtitle: track.artist,
+            action: action,
+            onTap: () => onTap(track),
+          ),
       ],
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.track, required this.action, required this.onTap});
-
-  final Track track;
-  final String action;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        spacing: 12,
-        children: [
-          CoverArt(
-            style: track.cover,
-            artworkUrl: track.artworkUrl,
-            size: 44,
-            radius: 4,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(track.title, style: context.text.titleSmall),
-                Text(track.artist, style: context.text.bodySmall),
-              ],
-            ),
-          ),
-          Text(
-            action,
-            style: context.text.titleSmall!.copyWith(
-              color: context.colors.primary,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }

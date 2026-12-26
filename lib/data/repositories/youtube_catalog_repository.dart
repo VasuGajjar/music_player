@@ -1,3 +1,5 @@
+import '../../domain/models/artist.dart';
+import '../../domain/models/artist_profile.dart';
 import '../../domain/models/cover_style.dart';
 import '../../domain/models/mood.dart';
 import '../../domain/models/playlist.dart';
@@ -20,6 +22,8 @@ class YouTubeCatalogRepository implements CatalogRepository {
 
   /// Fewer songs than this don't make a "popular" list.
   static const _minPopular = 5;
+
+  static final _betweenArtists = RegExp(', | & ');
 
   /// Parts of a playlist to ask for, a hundred songs each.
   static const _maxPages = 5;
@@ -88,7 +92,11 @@ class YouTubeCatalogRepository implements CatalogRepository {
       id: id,
       name: header.title,
       // A playlist's own says no more than "Playlist • 2026".
-      description: isAlbum ? header.description : '',
+      description: isAlbum
+          ? header.description
+          : header.author.isEmpty
+          ? ''
+          : 'by ${header.author}',
       cover: CoverStyle.forId(id),
       artworkUrl: header.artworkUrl,
       source: PlaylistSource.youtubeMusic,
@@ -117,6 +125,46 @@ class YouTubeCatalogRepository implements CatalogRepository {
   @override
   Future<List<Track>> search(String query) async =>
       _songsOnly(await _music.searchSongs(query, parseTracks));
+
+  @override
+  Future<List<PlaylistShelf>> searchPlaylists(String query) async {
+    final (own, listeners) = await (
+      _music.searchPlaylists(query, parsePlaylists, byListeners: false),
+      _music.searchPlaylists(query, parsePlaylists, byListeners: true),
+    ).wait;
+    return [
+      if (own.isNotEmpty)
+        PlaylistShelf(title: 'By YouTube Music', playlists: own),
+      if (listeners.isNotEmpty)
+        PlaylistShelf(title: 'By listeners', playlists: listeners),
+    ];
+  }
+
+  @override
+  Future<List<Artist>> searchArtists(String query) =>
+      _music.searchArtists(query, parseArtists);
+
+  @override
+  Future<ArtistProfile?> artist(String id) =>
+      _music.browse(id, _profileParser(id));
+
+  /// Songs know their artists, except those saved before they did. Those are
+  /// found by name, and only by the exact name: better nobody than the wrong
+  /// artist.
+  @override
+  Future<List<Artist>> artistsOf(Track track) async {
+    if (track.artists.isNotEmpty) return track.artists;
+    if (track.artist.trim().isEmpty) return const [];
+    final found = await searchArtists(track.artist);
+    Artist? named(String name) => found
+        .where((a) => a.name.toLowerCase() == name.trim().toLowerCase())
+        .firstOrNull;
+    // The whole line first: "Simon & Garfunkel" is one artist.
+    if (named(track.artist) case final artist?) return [artist];
+    return [
+      for (final name in track.artist.split(_betweenArtists)) ?named(name),
+    ];
+  }
 
   @override
   Future<List<Track>> suggestions({Track? seed}) async {
@@ -167,6 +215,10 @@ typedef _Page = ({
   String? audioPlaylistId,
 });
 
+/// Made out here, so that nothing but [id] goes along to the other isolate.
+ArtistProfile? Function(Json) _profileParser(String id) =>
+    (page) => parseArtistProfile(page, id);
+
 _Page _parsePage(Json page) {
   final header = parseHeader(page);
   return (
@@ -174,6 +226,7 @@ _Page _parsePage(Json page) {
     tracks: parseTracks(
       page,
       artist: header?.artist ?? '',
+      artists: header?.artists ?? const [],
       artworkUrl: header?.artworkUrl,
     ),
     continuation: parseContinuation(page),

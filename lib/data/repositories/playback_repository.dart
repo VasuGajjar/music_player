@@ -88,6 +88,37 @@ class PlaybackRepository {
     return false;
   }
 
+  /// Adds [track] to the end of the queue. Into an empty player it goes as the
+  /// current song, paused.
+  ///
+  /// Returns false, changing nothing, if the queue already has it.
+  bool addToQueue(Track track) {
+    if (current.track == null) {
+      _state.value = PlaybackState(track: track, queue: [track]);
+      return true;
+    }
+    final isQueued = [
+      current.track!,
+      ...current.queue,
+    ].any((t) => t.id == track.id);
+    if (isQueued) return false;
+    _requeue([...current.queue, track]);
+    return true;
+  }
+
+  /// Moves a song within [PlaybackState.upNext], to where it should end up.
+  void moveUpNext(int from, int to) {
+    final upNext = current.upNext;
+    upNext.insert(to, upNext.removeAt(from));
+    final queue = current.queue;
+    final here = queue.indexWhere((t) => t.id == current.track?.id);
+    if (here == -1) return _requeue(upNext);
+    // Keep the current song where it was, so that the queue still starts over
+    // at the same point.
+    final untilEnd = upNext.length - here;
+    _requeue([...upNext.skip(untilEnd), queue[here], ...upNext.take(untilEnd)]);
+  }
+
   /// Plays or pauses. Returns false if the song can't be played offline.
   Future<bool> toggle() async {
     final track = current.track;
@@ -148,13 +179,22 @@ class PlaybackRepository {
       _state.value = current.copyWith(buffering: false, length: length);
       if (moved) await _engine.seek(current.position);
       if (current.playing) await _playLoaded(track);
-      if (_neighbour(1) case final next?
-          when next.id != track.id && _downloads.pathOf(next.id) == null) {
-        unawaited(_engine.preload(next));
-      }
+      _preloadNext();
     } on Exception {
       if (load == _latestLoad) await _onFailed(track);
     }
+  }
+
+  void _requeue(List<Track> queue) {
+    final next = _neighbour(1);
+    _state.value = current.copyWith(queue: queue);
+    if (_loaded != null && _neighbour(1) != next) _preloadNext();
+  }
+
+  void _preloadNext() {
+    final next = _neighbour(1);
+    if (next == null || next.id == current.track?.id) return;
+    if (_downloads.pathOf(next.id) == null) unawaited(_engine.preload(next));
   }
 
   Future<void> _playLoaded(Track track) {
