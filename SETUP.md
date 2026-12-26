@@ -74,17 +74,21 @@ flutter build apk --release --split-per-abi --dart-define-from-file=firebase_pro
 
 ## Releasing
 
-Push a tag, and GitHub builds the app, tests it and publishes the APKs as a
+Merge the changes into `master`, then push a tag. GitHub tests the app, builds it
+and publishes the APKs as a
 [release](https://github.com/VasuGajjar/music_player/releases):
 
 ```bash
+git switch master
+git pull
 git tag v1.1.0
 git push origin v1.1.0
 ```
 
 The tag is the version people see, so the one in `pubspec.yaml` doesn't matter
-here. Any tag starts it, but push no more than three at a time: GitHub ignores
-them all otherwise. `.github/workflows/release.yml` has the steps.
+here. A tag on a commit that isn't in `master` stops with an error. Push no more
+than three tags at a time: GitHub ignores them all otherwise.
+`.github/workflows/release.yml` has the steps.
 
 It signs with the key from [Building a release](#building-a-release), and stops
 if there is none. Hand it over once, as secrets of the repository. The second

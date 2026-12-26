@@ -1,0 +1,31 @@
+# Tests and builds every pull request into master. Publishes nothing: that is
+# what release.yml does, once a commit on master is tagged.
+name: Check
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A new push makes the check of the one before it pointless.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/test
+
+      # Without the secrets, so signed with a debug key and without accounts.
+      - name: Build the APKs
+        run: flutter build apk --release --split-per-abi

@@ -5,7 +5,8 @@ code is arranged, and which part may use which.
 
 ## Tests
 
-A release is only built if both of these pass:
+GitHub tests and builds every pull request into `master`, without publishing
+anything. These have to pass, there and for a release:
 
 ```bash
 flutter analyze
