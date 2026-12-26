@@ -63,6 +63,22 @@ void main() {
     debugPrint('SEEK: 3s of sound took ${wait.inMilliseconds} ms');
   });
 
+  // How the player loops one song.
+  test('plays again from the start after it ended', () async {
+    final length = await engine.load(_song);
+    final ended = engine.completed.first;
+    await engine.seek(length! - const Duration(seconds: 4));
+    await engine.play();
+    await ended.timeout(const Duration(seconds: 25));
+
+    await engine.seek(Duration.zero);
+    now = Duration.zero;
+    await engine.play();
+    final wait = await reach(3, within: const Duration(seconds: 15));
+    expect(now.inSeconds, lessThan(60));
+    debugPrint('AGAIN: 3s of sound took ${wait.inMilliseconds} ms');
+  });
+
   // YouTube cuts many links off after the first megabyte, 65 seconds in.
   test('plays on past the first minute', () async {
     await engine.load(_song);

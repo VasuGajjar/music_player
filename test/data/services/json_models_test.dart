@@ -7,6 +7,8 @@ import 'package:music_player/domain/models/artist.dart';
 import 'package:music_player/domain/models/cover_style.dart';
 import 'package:music_player/domain/models/download.dart';
 import 'package:music_player/domain/models/library.dart';
+import 'package:music_player/domain/models/loop_mode.dart';
+import 'package:music_player/domain/models/playback_state.dart';
 import 'package:music_player/domain/models/playlist.dart';
 import 'package:music_player/domain/models/settings.dart';
 import 'package:music_player/domain/models/track.dart';
@@ -69,6 +71,28 @@ void main() {
     );
   });
 
+  test('of the player, only shuffle and loop come back', () {
+    const player = PlaybackState(
+      track: SampleCatalog.lowSun,
+      playing: true,
+      position: Duration(seconds: 9),
+      queue: [SampleCatalog.lowSun],
+      shuffle: true,
+      loop: LoopMode.off,
+    );
+    expect(
+      playerFromJson(_throughText(playerToJson(player))),
+      const PlaybackState(shuffle: true, loop: LoopMode.off),
+    );
+  });
+
+  test('a loop mode that no longer exists falls back to the usual one', () {
+    expect(
+      playerFromJson(<String, Object?>{'shuffle': true, 'loop': 'retired'}),
+      const PlaybackState(shuffle: true),
+    );
+  });
+
   test('a cover that no longer exists falls back to another', () {
     final json = trackToJson(SampleCatalog.lowSun)..['cover'] = 'retired';
     expect(trackFromJson(json).cover, CoverStyle.forId('low-sun'));
@@ -84,5 +108,6 @@ void main() {
     expect((track.isVideo, track.artworkUrl, track.mood), (false, null, ''));
     expect(track.artists, isEmpty);
     expect(settingsFromJson(<String, Object?>{}), const Settings());
+    expect(playerFromJson(<String, Object?>{}), const PlaybackState());
   });
 }

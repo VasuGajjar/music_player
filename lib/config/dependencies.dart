@@ -37,6 +37,7 @@ import '../data/services/sample_catalog.dart';
 import '../data/services/simulated_audio_engine.dart';
 import '../data/services/youtube_music/innertube_client.dart';
 import '../domain/models/library.dart';
+import '../domain/models/playback_state.dart';
 import '../domain/models/session.dart';
 import '../domain/models/settings.dart';
 import '../media_session/media_session.dart';
@@ -107,6 +108,11 @@ class Dependencies {
       toJson: downloadsToJson,
       fromJson: downloadsFromJson,
     );
+    final playerFile = JsonStore(
+      File('$folder/player.json'),
+      toJson: playerToJson,
+      fromJson: playerFromJson,
+    );
 
     final settings = InMemorySettingsRepository(
       await settingsFile.load() ?? const Settings(),
@@ -154,7 +160,13 @@ class Dependencies {
       downloads,
       settings,
       history,
+      initial: await playerFile.load() ?? const PlaybackState(),
     );
+    playback.changes
+        // The rest of it changes every second, and isn't kept.
+        .map((now) => PlaybackState(shuffle: now.shuffle, loop: now.loop))
+        .distinct()
+        .listen(playerFile.save);
     await MediaSession.start(playback);
 
     return Dependencies(

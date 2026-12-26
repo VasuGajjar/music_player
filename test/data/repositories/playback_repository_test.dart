@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/repositories/in_memory_history_repository.dart';
@@ -7,6 +8,7 @@ import 'package:music_player/data/repositories/playback_repository.dart';
 import 'package:music_player/data/repositories/simulated_download_repository.dart';
 import 'package:music_player/data/services/simulated_audio_engine.dart';
 import 'package:music_player/domain/models/download.dart';
+import 'package:music_player/domain/models/loop_mode.dart';
 import 'package:music_player/domain/models/playback_state.dart';
 
 import '../../helpers/fake_audio_engine.dart';
@@ -16,6 +18,9 @@ final a = track('a', seconds: 10);
 final b = track('b', seconds: 10);
 final c = track('c', seconds: 10);
 final d = track('d', seconds: 10);
+
+/// Enough songs that shuffling them can't leave them in order by chance.
+final many = [for (var i = 0; i < 12; i++) track('$i', seconds: 10)];
 
 void main() {
   late InMemorySettingsRepository settings;
@@ -39,6 +44,7 @@ void main() {
         settings,
         history,
         initial: initial,
+        random: Random(7),
       );
       await body(tester);
       player.dispose();
@@ -133,6 +139,273 @@ void main() {
 
       expect(upNext(), ['b', 'c', 'a']);
       expect(now(), 'd');
+    });
+  });
+
+  group('removing a song from the queue', () {
+    clockTest('plays the one after it instead', (tester) async {
+      await player.play(a, queue: [a, b, c], sourcePlaylistId: 'mix');
+      player.removeFromQueue(b);
+
+      expect(upNext(), ['c']);
+      expect(now(), 'a');
+      expect(player.current.playing, isTrue);
+      expect(player.current.sourcePlaylistId, 'mix');
+      await player.next();
+      expect(now(), 'c');
+    });
+
+    clockTest('works for one that was played already', (tester) async {
+      await player.play(b, queue: [a, b, c, d]);
+      player.removeFromQueue(a);
+
+      expect(upNext(), ['c', 'd']);
+      expect(now(), 'b');
+    });
+
+    clockTest('can leave the current song by itself', (tester) async {
+      await player.play(a, queue: [a, b]);
+      player.removeFromQueue(b);
+
+      expect(upNext(), isEmpty);
+      expect(now(), 'a');
+    });
+
+    clockTest('leaves the current song alone', (tester) async {
+      await player.play(a, queue: [a, b]);
+      player.removeFromQueue(a);
+
+      expect(player.current.queue, [a, b]);
+    });
+  });
+
+  group('shuffle', () {
+    clockTest('mixes every other song behind the current one', (tester) async {
+      await player.play(many[4], queue: many);
+      await tester.pump(const Duration(seconds: 2));
+      player.setShuffle(true);
+
+      expect(now(), '4');
+      expect(player.current.shuffle, isTrue);
+      expect(player.current.playing, isTrue);
+      expect(player.current.position, const Duration(seconds: 2));
+      final others = [
+        for (final t in [...many.skip(5), ...many.take(4)]) t.id,
+      ];
+      expect(upNext(), unorderedEquals(others));
+      expect(upNext(), isNot(others));
+    });
+
+    clockTest('plays in the order that up next shows', (tester) async {
+      await player.play(many[4], queue: many);
+      player.setShuffle(true);
+      final shown = upNext();
+      for (final id in shown) {
+        await player.next();
+        expect(now(), id);
+      }
+    });
+
+    clockTest('when turned off, goes on in the original order', (tester) async {
+      await player.play(many[4], queue: many);
+      player.setShuffle(true);
+      await player.play(many[9]);
+      player.setShuffle(false);
+
+      expect(player.current.shuffle, isFalse);
+      expect(player.current.queue, many);
+      expect(now(), '9');
+      expect(upNext().take(3), ['10', '11', '0']);
+    });
+
+    clockTest('stays on for the next queue, after the song picked', (
+      tester,
+    ) async {
+      player.setShuffle(true);
+      await player.play(many[3], queue: many);
+
+      expect(player.current.shuffle, isTrue);
+      expect(now(), '3');
+      expect(upNext(), hasLength(11));
+      expect(
+        upNext(),
+        isNot([for (final t in many.skip(4)) t.id, '0', '1', '2']),
+      );
+      player.setShuffle(false);
+      expect(player.current.queue, many);
+    });
+
+    clockTest('starts a list with any of its songs', (tester) async {
+      player.setShuffle(true);
+      final starts = <String?>{};
+      for (var i = 0; i < 10; i++) {
+        await player.playAll(many);
+        starts.add(now());
+      }
+
+      expect(starts.length, greaterThan(2));
+      player.setShuffle(false);
+      expect(player.current.queue, many);
+    });
+
+    clockTest(
+      'offline, starts a list with a saved song',
+      (tester) async {
+        await settings.setOffline(true);
+        player.setShuffle(true);
+
+        expect(await player.playAll(many), isTrue);
+        expect(now(), '8');
+      },
+      saved: [Download(track: many[8], percent: 100)],
+    );
+
+    clockTest('keeps songs that were added meanwhile', (tester) async {
+      await player.play(a, queue: [a, b, c]);
+      player.setShuffle(true);
+      player.addToQueue(d);
+      expect(upNext().last, 'd');
+
+      player.setShuffle(false);
+      expect(player.current.queue, [a, b, c, d]);
+    });
+
+    clockTest('keeps a song that was added to an empty player', (tester) async {
+      player.setShuffle(true);
+      player.addToQueue(a);
+      player.addToQueue(b);
+      expect(player.current.shuffle, isTrue);
+
+      player.setShuffle(false);
+      expect(player.current.queue, [a, b]);
+    });
+
+    clockTest('does not bring back songs that were removed', (tester) async {
+      await player.play(a, queue: [a, b, c, d]);
+      player.setShuffle(true);
+      player.removeFromQueue(c);
+      expect(upNext(), unorderedEquals(['b', 'd']));
+
+      player.setShuffle(false);
+      expect(player.current.queue, [a, b, d]);
+    });
+
+    clockTest(
+      'left on from last time, applies to the first queue',
+      (tester) async {
+        await player.play(many[0], queue: many);
+        expect(upNext(), isNot([for (final t in many.skip(1)) t.id]));
+
+        player.setShuffle(false);
+        expect(player.current.queue, many);
+      },
+      initial: const PlaybackState(shuffle: true),
+    );
+  });
+
+  group('looping', () {
+    test('goes from the queue to one song, to off, and back', () {
+      expect(const PlaybackState().loop, LoopMode.queue);
+      expect(LoopMode.queue.next, LoopMode.song);
+      expect(LoopMode.song.next, LoopMode.off);
+      expect(LoopMode.off.next, LoopMode.queue);
+    });
+
+    clockTest('the queue starts it over after its last song', (tester) async {
+      await player.play(b, queue: [a, b]);
+      await tester.pump(const Duration(seconds: 11));
+
+      expect(now(), 'a');
+      expect(player.current.playing, isTrue);
+    });
+
+    clockTest('one song plays it again when it ends', (tester) async {
+      await player.play(a, queue: [a, b]);
+      player.setLoop(LoopMode.song);
+      await tester.pump(const Duration(seconds: 13));
+
+      expect(now(), 'a');
+      expect(player.current.playing, isTrue);
+      expect(player.current.position, const Duration(seconds: 3));
+    });
+
+    clockTest('one song still lets you go to another', (tester) async {
+      await player.play(a, queue: [a, b]);
+      player.setLoop(LoopMode.song);
+      expect(upNext(), ['b']);
+      await player.next();
+
+      expect(now(), 'b');
+      expect(player.current.loop, LoopMode.song);
+    });
+
+    clockTest('off stops after the last song, at its start', (tester) async {
+      player.setLoop(LoopMode.off);
+      await player.play(a, queue: [a, b]);
+      await tester.pump(const Duration(seconds: 11));
+      expect(now(), 'b');
+      expect(player.current.playing, isTrue);
+
+      await tester.pump(const Duration(seconds: 11));
+      expect(now(), 'b');
+      expect(player.current.playing, isFalse);
+      expect(player.current.position, Duration.zero);
+    });
+
+    clockTest('off leaves out of up next what was played already', (
+      tester,
+    ) async {
+      await player.play(b, queue: [a, b, c, d]);
+      player.setLoop(LoopMode.off);
+      expect(upNext(), ['c', 'd']);
+
+      await player.play(d);
+      expect(upNext(), isEmpty);
+    });
+
+    clockTest('off lets the next button go back to the first song', (
+      tester,
+    ) async {
+      player.setLoop(LoopMode.off);
+      await player.play(c, queue: [a, b, c]);
+      await player.next();
+
+      expect(now(), 'a');
+      expect(upNext(), ['b', 'c']);
+    });
+
+    clockTest('off keeps the songs that were played when one moves', (
+      tester,
+    ) async {
+      player.setLoop(LoopMode.off);
+      await player.play(b, queue: [a, b, c, d]);
+      player.moveUpNext(1, 0);
+
+      expect(upNext(), ['d', 'c']);
+      expect(player.current.queue, [a, b, d, c]);
+    });
+
+    clockTest(
+      'off stops when only songs before this one are saved',
+      (tester) async {
+        await settings.setOffline(true);
+        player.setLoop(LoopMode.off);
+        await player.play(b, queue: [a, b, c]);
+        await tester.pump(const Duration(seconds: 11));
+
+        expect(now(), 'b');
+        expect(player.current.playing, isFalse);
+      },
+      saved: [
+        Download(track: a, percent: 100),
+        Download(track: b, percent: 100),
+      ],
+    );
+
+    clockTest('stays as it is for the next queue', (tester) async {
+      player.setLoop(LoopMode.off);
+      await player.playAll([a, b]);
+      expect(player.current.loop, LoopMode.off);
     });
   });
 
@@ -310,7 +583,13 @@ void main() {
       settings = InMemorySettingsRepository();
       downloads = SimulatedDownloadRepository(settings);
       history = InMemoryHistoryRepository();
-      player = PlaybackRepository(engine, downloads, settings, history);
+      player = PlaybackRepository(
+        engine,
+        downloads,
+        settings,
+        history,
+        random: Random(7),
+      );
       failures = [];
       player.failures.listen(failures.add);
     });
@@ -502,6 +781,77 @@ void main() {
       // Still the same song next, so nothing to do.
       player.addToQueue(track('d'));
       expect(engine.preloads, ['b', 'c']);
+    });
+
+    test('gets the song ready that shuffling puts next', () async {
+      await player.play(many[0], queue: many);
+      player.setShuffle(true);
+
+      expect(engine.preloads.last, player.current.upNext.first.id);
+      expect(engine.preloads, hasLength(2));
+    });
+
+    test('gets another song ready when the next one is removed', () async {
+      await player.play(a, queue: [a, b, c]);
+      player.removeFromQueue(b);
+      expect(engine.preloads, ['b', 'c']);
+    });
+
+    test('gets no song ready after the last, until the queue loops', () async {
+      player.setLoop(LoopMode.off);
+      await player.play(b, queue: [a, b]);
+      expect(engine.preloads, isEmpty);
+
+      player.setLoop(LoopMode.queue);
+      expect(engine.preloads, ['a']);
+    });
+
+    test('stops at a last song that fails, if nothing loops', () async {
+      engine.broken.add('b');
+      player.setLoop(LoopMode.off);
+      await player.play(b, queue: [a, b]);
+
+      expect(engine.loads, ['b']);
+      expect(player.current.playing, isFalse);
+      expect(failures, [PlaybackFailure(b, gaveUp: true)]);
+    });
+
+    test('moves on from a looped song that breaks', () async {
+      player.setLoop(LoopMode.song);
+      await player.play(a, queue: [a, b]);
+      engine.failureEvents.add('cut off');
+      await pumpEventQueue();
+
+      expect(now(), 'b');
+    });
+
+    test('a looped song makes way for one picked as it ends', () async {
+      player.setLoop(LoopMode.song);
+      await player.play(a, queue: [a, b]);
+      engine
+        ..gates['b'] = Completer()
+        ..playing = false
+        ..completions.add(null);
+      final picking = player.play(b);
+      await pumpEventQueue();
+      expect(engine.playing, isFalse);
+
+      engine.gates['b']!.complete();
+      await picking;
+      expect(now(), 'b');
+      expect(engine.playing, isTrue);
+    });
+
+    test('a looped song that ends while paused stays paused', () async {
+      player.setLoop(LoopMode.song);
+      await player.play(a, queue: [a, b]);
+      await player.toggle();
+      engine.completions.add(null);
+      await pumpEventQueue();
+
+      expect(now(), 'a');
+      expect(engine.playing, isFalse);
+      expect(player.current.playing, isFalse);
     });
   });
 }

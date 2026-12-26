@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:equatable/equatable.dart';
 
+import 'loop_mode.dart';
 import 'track.dart';
 
 class PlaybackState extends Equatable {
@@ -12,6 +13,8 @@ class PlaybackState extends Equatable {
     this.position = Duration.zero,
     this.queue = const [],
     this.sourcePlaylistId,
+    this.shuffle = false,
+    this.loop = LoopMode.queue,
     this._loadedLength,
   });
 
@@ -29,18 +32,23 @@ class PlaybackState extends Equatable {
   /// The playlist the queue came from, if it came from one.
   final String? sourcePlaylistId;
 
+  /// Whether queues play in a random order. [queue] is in that order already.
+  final bool shuffle;
+  final LoopMode loop;
+
   final Duration? _loadedLength;
 
   /// How long the song is. Null while neither the catalogue nor the player
   /// knows.
   Duration? get length => _loadedLength ?? track?.length;
 
-  /// The rest of the queue in the order it will play. After its last song the
+  /// The rest of the queue in the order it will play. Unless [loop] is off, the
   /// queue starts over, so songs before the current one come last.
   List<Track> get upNext {
     final here = queue.indexWhere((t) => t.id == track?.id);
+    final before = loop == LoopMode.off ? 0 : max(here, 0);
     return [
-      for (final t in queue.skip(here + 1).followedBy(queue.take(max(here, 0))))
+      for (final t in queue.skip(here + 1).followedBy(queue.take(before)))
         if (t.id != track?.id) t,
     ];
   }
@@ -53,6 +61,8 @@ class PlaybackState extends Equatable {
     Duration? position,
     Duration? length,
     List<Track>? queue,
+    bool? shuffle,
+    LoopMode? loop,
   }) => PlaybackState(
     track: track ?? this.track,
     playing: playing ?? this.playing,
@@ -60,6 +70,8 @@ class PlaybackState extends Equatable {
     position: position ?? this.position,
     queue: queue ?? this.queue,
     sourcePlaylistId: sourcePlaylistId,
+    shuffle: shuffle ?? this.shuffle,
+    loop: loop ?? this.loop,
     loadedLength: length ?? (track == null ? _loadedLength : null),
   );
 
@@ -71,6 +83,8 @@ class PlaybackState extends Equatable {
     position,
     queue,
     sourcePlaylistId,
+    shuffle,
+    loop,
     _loadedLength,
   ];
 }

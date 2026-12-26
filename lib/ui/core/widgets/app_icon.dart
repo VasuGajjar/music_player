@@ -13,6 +13,8 @@ enum AppIcons {
   library,
   like,
   liked,
+  loop,
+  loopSong('loop_song'),
   next,
   pause,
   play,
@@ -21,7 +23,8 @@ enum AppIcons {
   remove,
   save,
   search,
-  searchField('search_field');
+  searchField('search_field'),
+  shuffle;
 
   const AppIcons([this._file]);
 

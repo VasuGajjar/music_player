@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import '../../domain/models/loop_mode.dart';
 import '../../domain/models/playback_state.dart';
 import '../../domain/models/track.dart';
 import '../services/audio_engine.dart';
@@ -16,7 +18,10 @@ class PlaybackRepository {
     this._settings,
     this._history, {
     PlaybackState initial = const PlaybackState(),
-  }) : _state = Observed(initial) {
+    Random? random,
+  }) : _state = Observed(initial),
+       _inOrder = initial.queue,
+       _random = random ?? Random() {
     _subscriptions = [
       _engine.position.listen(_onPosition),
       _engine.completed.listen((_) => _onCompleted()),
@@ -39,8 +44,12 @@ class PlaybackRepository {
   final SettingsRepository _settings;
   final HistoryRepository _history;
   final Observed<PlaybackState> _state;
+  final Random _random;
   final _failures = StreamController<PlaybackFailure>.broadcast();
   late final List<StreamSubscription<void>> _subscriptions;
+
+  /// The queue without the shuffling. Only up to date while that is on.
+  List<Track> _inOrder;
 
   /// Numbers each load, so a slow song can't replace one picked after it.
   int _latestLoad = 0;
@@ -56,7 +65,7 @@ class PlaybackRepository {
   Stream<PlaybackFailure> get failures => _failures.stream;
 
   /// Plays [track] from the start. Passing a [queue] replaces the current one
-  /// and its source playlist.
+  /// and its source playlist. With shuffle on, the rest of it is mixed.
   ///
   /// Returns false, changing nothing, if the app is offline and the song isn't
   /// saved on this phone.
@@ -67,21 +76,31 @@ class PlaybackRepository {
   }) async {
     if (!_isAvailable(track)) return false;
     final keepQueue = queue == null;
+    if (!keepQueue) _inOrder = queue;
     _state.value = PlaybackState(
       track: track,
       playing: true,
-      queue: queue ?? current.queue,
+      queue: switch (queue) {
+        null => current.queue,
+        _ when current.shuffle => _shuffled(queue, first: track),
+        _ => queue,
+      },
       sourcePlaylistId: keepQueue ? current.sourcePlaylistId : sourcePlaylistId,
+      shuffle: current.shuffle,
+      loop: current.loop,
     );
     _failuresInARow = 0;
     await _load(track);
     return true;
   }
 
-  /// Queues [tracks] and starts with the first one that can play. Returns false
-  /// if none can.
+  /// Queues [tracks] and starts with the first one that can play, or with any of
+  /// those if shuffle is on. Returns false if none can.
   Future<bool> playAll(List<Track> tracks, {String? sourcePlaylistId}) async {
-    for (final track in tracks) {
+    final candidates = current.shuffle
+        ? ([...tracks]..shuffle(_random))
+        : tracks;
+    for (final track in candidates) {
       if (!_isAvailable(track)) continue;
       return play(track, queue: tracks, sourcePlaylistId: sourcePlaylistId);
     }
@@ -94,7 +113,8 @@ class PlaybackRepository {
   /// Returns false, changing nothing, if the queue already has it.
   bool addToQueue(Track track) {
     if (current.track == null) {
-      _state.value = PlaybackState(track: track, queue: [track]);
+      _inOrder = [track];
+      _state.value = current.copyWith(track: track, queue: [track]);
       return true;
     }
     final isQueued = [
@@ -102,9 +122,36 @@ class PlaybackRepository {
       ...current.queue,
     ].any((t) => t.id == track.id);
     if (isQueued) return false;
+    _inOrder = [..._inOrder, track];
     _requeue([...current.queue, track]);
     return true;
   }
+
+  /// Takes [track] out of the queue, unless it is the current song.
+  void removeFromQueue(Track track) {
+    if (track.id == current.track?.id) return;
+    List<Track> without(List<Track> queue) => [
+      for (final t in queue)
+        if (t.id != track.id) t,
+    ];
+    _inOrder = without(_inOrder);
+    _requeue(without(current.queue));
+  }
+
+  /// Mixes the queue behind the current song, or puts it back in its own order.
+  /// Later queues follow suit.
+  void setShuffle(bool shuffle) {
+    if (shuffle == current.shuffle) return;
+    if (shuffle) _inOrder = current.queue;
+    _rearrange(
+      current.copyWith(
+        shuffle: shuffle,
+        queue: shuffle ? _shuffled(_inOrder, first: current.track) : _inOrder,
+      ),
+    );
+  }
+
+  void setLoop(LoopMode loop) => _rearrange(current.copyWith(loop: loop));
 
   /// Moves a song within [PlaybackState.upNext], to where it should end up.
   void moveUpNext(int from, int to) {
@@ -115,8 +162,11 @@ class PlaybackRepository {
     if (here == -1) return _requeue(upNext);
     // Keep the current song where it was, so that the queue still starts over
     // at the same point.
-    final untilEnd = upNext.length - here;
-    _requeue([...upNext.skip(untilEnd), queue[here], ...upNext.take(untilEnd)]);
+    final untilEnd = queue.length - 1 - here;
+    final before = current.loop == LoopMode.off
+        ? queue.take(here)
+        : upNext.skip(untilEnd);
+    _requeue([...before, queue[here], ...upNext.take(untilEnd)]);
   }
 
   /// Plays or pauses. Returns false if the song can't be played offline.
@@ -138,10 +188,12 @@ class PlaybackRepository {
     return true;
   }
 
-  Future<void> next() => _skip(1);
+  /// Goes to the next song, or from the last one back to the first.
+  Future<void> next() => _skipTo(_neighbour(1));
 
-  Future<void> previous() =>
-      current.position > _restartAfter ? seek(Duration.zero) : _skip(-1);
+  Future<void> previous() => current.position > _restartAfter
+      ? seek(Duration.zero)
+      : _skipTo(_neighbour(-1));
 
   Future<void> seek(Duration position) async {
     _state.value = current.copyWith(position: position);
@@ -185,14 +237,27 @@ class PlaybackRepository {
     }
   }
 
-  void _requeue(List<Track> queue) {
-    final next = _neighbour(1);
-    _state.value = current.copyWith(queue: queue);
-    if (_loaded != null && _neighbour(1) != next) _preloadNext();
+  void _requeue(List<Track> queue) =>
+      _rearrange(current.copyWith(queue: queue));
+
+  /// Switches to [arranged], and gets the next song ready if that is another.
+  void _rearrange(PlaybackState arranged) {
+    final next = _following;
+    _state.value = arranged;
+    if (_loaded != null && _following != next) _preloadNext();
   }
 
+  List<Track> _shuffled(List<Track> queue, {required Track? first}) => [
+    for (final t in queue)
+      if (t.id == first?.id) t,
+    ...[
+      for (final t in queue)
+        if (t.id != first?.id) t,
+    ]..shuffle(_random),
+  ];
+
   void _preloadNext() {
-    final next = _neighbour(1);
+    final next = _following;
     if (next == null || next.id == current.track?.id) return;
     if (_downloads.pathOf(next.id) == null) unawaited(_engine.preload(next));
   }
@@ -202,22 +267,27 @@ class PlaybackRepository {
     return _engine.play();
   }
 
-  /// The nearest song in the queue that can play, in steps of [step], wrapping
-  /// around to the current one. Null if there is none.
-  Track? _neighbour(int step) {
+  /// The song that comes after this one by itself. Null if playback stops here.
+  Track? get _following =>
+      _neighbour(1, startOver: current.loop != LoopMode.off);
+
+  /// The nearest song in the queue that can play, in steps of [step]. With
+  /// [startOver] that wraps around, to the current one at last. Null if there is
+  /// none.
+  Track? _neighbour(int step, {bool startOver = true}) {
     final queue = current.queue;
     final here = queue.indexWhere((t) => t.id == current.track?.id);
     final start = here == -1 && step < 0 ? 0 : here;
-    for (var i = 1; i <= queue.length; i++) {
+    final steps = startOver ? queue.length : queue.length - 1 - here;
+    for (var i = 1; i <= steps; i++) {
       final track = queue[(start + step * i) % queue.length];
       if (_isAvailable(track)) return track;
     }
     return null;
   }
 
-  /// Moves to the nearest song that can play. Returns false if there is none.
-  Future<bool> _skip(int step) async {
-    final track = _neighbour(step);
+  /// Moves to [track]. Returns false if there is none.
+  Future<bool> _skipTo(Track? track) async {
     if (track == null) return false;
     _state.value = current.copyWith(track: track, position: Duration.zero);
     await _load(track);
@@ -243,9 +313,17 @@ class PlaybackRepository {
 
   Future<void> _onCompleted() async {
     if (_loaded == null) return;
-    if (await _skip(1)) return;
+    if (current.loop == LoopMode.song) return _repeat();
+    if (await _skipTo(_following)) return;
     await _pause();
     await seek(Duration.zero);
+  }
+
+  /// Starts the current song again, unless another is picked meanwhile.
+  Future<void> _repeat() async {
+    final track = current.track!;
+    await seek(Duration.zero);
+    if (_loaded == track.id && current.playing) await _playLoaded(track);
   }
 
   /// The loaded song broke while it played.
@@ -262,13 +340,13 @@ class PlaybackRepository {
     final gaveUp =
         !current.playing ||
         _failuresInARow >= _maxFailures ||
-        _neighbour(1) == null;
+        _following == null;
     _failures.add(PlaybackFailure(track, gaveUp: gaveUp));
     if (gaveUp) {
       _state.value = current.copyWith(buffering: false);
       await _pause();
     } else {
-      await _skip(1);
+      await _skipTo(_following);
     }
   }
 

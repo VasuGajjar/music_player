@@ -2,6 +2,8 @@ import '../../domain/models/artist.dart';
 import '../../domain/models/cover_style.dart';
 import '../../domain/models/download.dart';
 import '../../domain/models/library.dart';
+import '../../domain/models/loop_mode.dart';
+import '../../domain/models/playback_state.dart';
 import '../../domain/models/playlist.dart';
 import '../../domain/models/settings.dart';
 import '../../domain/models/track.dart';
@@ -77,6 +79,21 @@ Settings settingsFromJson(Object? json) {
   return Settings(
     offline: map['offline'] as bool? ?? defaults.offline,
     wifiOnly: map['wifiOnly'] as bool? ?? defaults.wifiOnly,
+  );
+}
+
+/// Only how it plays, not what: every start begins with an empty player.
+Object? playerToJson(PlaybackState player) => {
+  'shuffle': player.shuffle,
+  'loop': player.loop.name,
+};
+
+PlaybackState playerFromJson(Object? json) {
+  final map = json! as Map<String, Object?>;
+  const defaults = PlaybackState();
+  return PlaybackState(
+    shuffle: map['shuffle'] as bool? ?? defaults.shuffle,
+    loop: LoopMode.values.asNameMap()[map['loop']] ?? defaults.loop,
   );
 }
 

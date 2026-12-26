@@ -5,6 +5,7 @@ import '../../../data/repositories/library_repository.dart';
 import '../../../data/repositories/playback_repository.dart';
 import '../../../data/repositories/session_repository.dart';
 import '../../../domain/models/artist.dart';
+import '../../../domain/models/loop_mode.dart';
 import '../../../domain/models/playback_state.dart';
 import '../../../domain/models/track.dart';
 import '../../core/cubit/watching_cubit.dart';
@@ -29,6 +30,9 @@ class PlayerState extends Equatable {
   bool get waiting => playback.playing && playback.buffering;
   Duration? get length => playback.length;
   Duration get position => playback.position;
+
+  bool get shuffle => playback.shuffle;
+  LoopMode get loop => playback.loop;
 
   /// See [PlaybackState.upNext].
   List<Track> get upNext => playback.upNext;
@@ -84,11 +88,19 @@ class PlayerCubit extends WatchingCubit<PlayerState> {
   /// See [PlaybackRepository.addToQueue].
   bool addToQueue(Track track) => _playback.addToQueue(track);
 
+  /// See [PlaybackRepository.removeFromQueue].
+  void removeFromQueue(Track track) => _playback.removeFromQueue(track);
+
   /// See [PlaybackRepository.moveUpNext].
   void moveUpNext(int from, int to) => _playback.moveUpNext(from, to);
 
   /// See [PlaybackRepository.toggle].
   Future<bool> toggle() => _playback.toggle();
+
+  /// See [PlaybackRepository.setShuffle].
+  void toggleShuffle() => _playback.setShuffle(!state.shuffle);
+
+  void changeLoop() => _playback.setLoop(state.loop.next);
 
   Future<void> next() => _playback.next();
   Future<void> previous() => _playback.previous();

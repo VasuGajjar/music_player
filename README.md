@@ -38,7 +38,9 @@ built in. It plays from YouTube Music, and it is free software.
 
 - A player that takes on the colours of each cover
 - Plays in the background, with controls on the lock screen and on your headphones
-- A queue you can drag into order. Swipe a song right to add it
+- A queue you can drag into order. Swipe a song right to add it, and left in Up next
+  to take it out
+- Shuffle, and looping for the queue or a single song
 - Loads the next song ahead, and picks up where it was when a connection drops
 
 **Take it with you**

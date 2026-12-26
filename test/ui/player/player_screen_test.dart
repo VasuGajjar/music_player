@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_player/config/dependencies.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
 import 'package:music_player/domain/models/cover_style.dart';
+import 'package:music_player/domain/models/loop_mode.dart';
 import 'package:music_player/domain/models/playback_state.dart';
 import 'package:music_player/domain/models/track.dart';
 import 'package:music_player/ui/core/theme/app_theme.dart';
@@ -70,6 +72,61 @@ void main() {
     await tester.tap(find.byTooltip('Previous song'));
     await tester.pumpAndSettle();
     expect(app.playback.current.track, SampleCatalog.nightBus42);
+  });
+
+  testWidgets('shuffle switches on and off', (tester) async {
+    final app = await pumpApp(
+      tester,
+      location: '/player',
+      playback: _fromLateDrive,
+    );
+    bool? selected() => tester
+        .widget<IconButton>(
+          find.ancestor(
+            of: find.byTooltip('Shuffle'),
+            matching: find.byType(IconButton),
+          ),
+        )
+        .isSelected;
+    expect(selected(), isFalse);
+
+    await tester.tap(find.byTooltip('Shuffle'));
+    await tester.pumpAndSettle();
+    expect(selected(), isTrue);
+    expect(app.playback.current.shuffle, isTrue);
+    expect(app.playback.current.track, SampleCatalog.nightBus42);
+
+    await tester.tap(find.byTooltip('Shuffle'));
+    await tester.pumpAndSettle();
+    expect(selected(), isFalse);
+    expect(app.playback.current.queue, _fromLateDrive.queue);
+  });
+
+  testWidgets('loop goes round its three modes, and says which is on', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, location: '/player');
+
+    for (final (label, next) in [
+      ('Loop: queue', LoopMode.song),
+      ('Loop: this song', LoopMode.off),
+      ('Loop: off', LoopMode.queue),
+    ]) {
+      await tester.tap(find.byTooltip(label));
+      await tester.pumpAndSettle();
+      expect(app.playback.current.loop, next);
+    }
+    expect(find.byTooltip('Loop: queue'), findsOneWidget);
+  });
+
+  testWidgets('all five controls fit the narrowest phones', (tester) async {
+    await pumpApp(tester, location: '/player', size: const Size(320, 640));
+
+    expect(tester.takeException(), isNull);
+    final shuffle = tester.getRect(find.byTooltip('Shuffle'));
+    final loop = tester.getRect(find.byTooltip('Loop: queue'));
+    expect(shuffle.left, greaterThanOrEqualTo(24));
+    expect(loop.right, lessThanOrEqualTo(320 - 24));
   });
 
   testWidgets('dragging the bar seeks only on release', (tester) async {
@@ -366,6 +423,115 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+    });
+
+    group('swiping a song', () {
+      Future<Dependencies> openQueue(WidgetTester tester) async {
+        final app = await pumpApp(
+          tester,
+          location: '/player',
+          playback: _fromLateDrive,
+        );
+        await tester.tap(find.byTooltip('Up next'));
+        await tester.pumpAndSettle();
+        return app;
+      }
+
+      testWidgets('to the left takes it out of the queue only', (tester) async {
+        final app = await openQueue(tester);
+        await swipe(tester, 'Second Storey', right: false);
+
+        const left = ['Monsoon Radio', 'Long Way Round', 'Paper Lanterns'];
+        expect(order(tester), left);
+        expect([for (final t in app.playback.current.upNext) t.title], left);
+        expect(app.playback.current.track, SampleCatalog.nightBus42);
+        expect(app.library.current, SampleCatalog.library);
+      });
+
+      testWidgets('to the right does nothing', (tester) async {
+        final app = await openQueue(tester);
+        final song = inSheet('Second Storey');
+        final before = tester.getTopLeft(song);
+        final gesture = await tester.startGesture(tester.getCenter(song));
+        await gesture.moveBy(const Offset(30, 0));
+        await gesture.moveBy(const Offset(120, 0));
+        await tester.pump();
+        expect(tester.getTopLeft(song), before);
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(app.playback.current.queue, _fromLateDrive.queue);
+        expect(find.byType(BottomSheet), findsOneWidget);
+      });
+
+      testWidgets('says what it will do, and does nothing if it is short', (
+        tester,
+      ) async {
+        final app = await openQueue(tester);
+        final gesture = await tester.startGesture(
+          tester.getCenter(inSheet('Second Storey')),
+        );
+        await gesture.moveBy(const Offset(-30, 0));
+        await gesture.moveBy(const Offset(-30, 0));
+        await tester.pump();
+        expect(inSheet('Remove from queue'), findsOneWidget);
+        // Its colour runs to the edge of the sheet.
+        final revealed = find.ancestor(
+          of: inSheet('Remove from queue'),
+          matching: find.byType(AnimatedContainer),
+        );
+        expect(tester.getRect(revealed.first).right, designSize.width);
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(inSheet('Remove from queue'), findsNothing);
+        expect(app.playback.current.queue, _fromLateDrive.queue);
+      });
+
+      testWidgets('counts even if the music moves on before it is gone', (
+        tester,
+      ) async {
+        final app = await openQueue(tester);
+        await tester.drag(inSheet('Paper Lanterns'), const Offset(-150, 0));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 40));
+        await app.playback.next();
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(app.playback.current.track, SampleCatalog.secondStorey);
+        expect(order(tester), [
+          'Monsoon Radio',
+          'Long Way Round',
+          'Night Bus 42',
+        ]);
+      });
+
+      testWidgets('until none are left says how to add more', (tester) async {
+        await openQueue(tester);
+        for (final title in order(tester)) {
+          await swipe(tester, title, right: false);
+        }
+
+        expect(
+          find.text('Nothing queued. Swipe a song right to add it.'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('is not needed with a screen reader', (tester) async {
+        final app = await openQueue(tester);
+        tester.semantics.customAction(
+          find.semantics.byLabel(RegExp('Second Storey\nHalden')),
+          const CustomSemanticsAction(label: 'Remove from queue'),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          app.playback.current.queue,
+          isNot(contains(SampleCatalog.secondStorey)),
+        );
+      });
     });
 
     testWidgets('with nothing queued, says how to add songs', (tester) async {

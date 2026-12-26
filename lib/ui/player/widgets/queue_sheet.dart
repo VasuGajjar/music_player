@@ -6,17 +6,20 @@ import '../../core/theme/theme_context.dart';
 import '../../core/widgets/action_row.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../core/widgets/app_sheet.dart';
+import '../../core/widgets/swipe_actions.dart';
 import '../cubit/player_cubit.dart';
 import '../player_actions.dart';
 
 Future<void> showQueueSheet(BuildContext context) => showAppSliverSheet(
   context,
   title: 'Up next',
+  // So that what a swipe reveals starts at the edge.
+  fullWidth: true,
   builder: (_) => const _Queue(),
 );
 
 /// What plays next, in order. Tap a song to play it now. Drag it by its handle,
-/// or after a long press, to change the order.
+/// or after a long press, to change the order. Swipe it left to take it out.
 class _Queue extends StatelessWidget {
   const _Queue();
 
@@ -56,10 +59,27 @@ class _QueuedSong extends StatelessWidget {
   final Track track;
   final int index;
 
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<PlayerCubit>();
+    return SwipeActions(
+      left: SwipeAction(
+        icon: AppIcons.remove,
+        label: 'Remove from queue',
+        onSwiped: () => cubit.removeFromQueue(track),
+        takesRowAway: true,
+      ),
+      inset: sheetInset,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: sheetInset),
+        child: _row(context),
+      ),
+    );
+  }
+
   // The two ways to drag sit side by side. Nested, both would answer the same
   // touch, and the list can only call off one of them.
-  @override
-  Widget build(BuildContext context) => Row(
+  Widget _row(BuildContext context) => Row(
     children: [
       Expanded(
         child: ReorderableDelayedDragStartListener(
@@ -103,11 +123,14 @@ class _NothingQueued extends StatelessWidget {
   const _NothingQueued();
 
   @override
-  Widget build(BuildContext context) => SliverToBoxAdapter(
-    child: Text(
-      'Nothing queued. Swipe a song right to add it.',
-      style: context.text.bodyMedium!.copyWith(
-        color: context.colors.onSurfaceVariant,
+  Widget build(BuildContext context) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: sheetInset),
+    sliver: SliverToBoxAdapter(
+      child: Text(
+        'Nothing queued. Swipe a song right to add it.',
+        style: context.text.bodyMedium!.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
     ),
   );
