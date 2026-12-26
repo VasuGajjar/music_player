@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What opens the account stays on this phone. A new one asks for the password. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="account/"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="account/"/>
+    </device-transfer>
+</data-extraction-rules>

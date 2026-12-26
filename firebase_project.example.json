@@ -1,0 +1,4 @@
+{
+  "FIREBASE_PROJECT_ID": "your-project-id",
+  "FIREBASE_API_KEY": "the web app's apiKey"
+}

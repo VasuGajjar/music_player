@@ -1,0 +1,27 @@
+# What a pull request and a release both have to pass.
+name: Set up and test
+description: Installs Java and Flutter, then analyzes and tests the app
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        flutter-version: 3.44.2
+
+    - name: Get the packages
+      shell: bash
+      run: flutter pub get --enforce-lockfile
+
+    - name: Analyze
+      shell: bash
+      run: flutter analyze
+
+    - name: Test
+      shell: bash
+      run: flutter test

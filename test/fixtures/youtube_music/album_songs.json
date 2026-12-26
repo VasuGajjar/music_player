@@ -1,0 +1,139 @@
+{
+ "contents": {
+  "twoColumnBrowseResultsRenderer": {
+   "secondaryContents": {
+    "sectionListRenderer": {
+     "contents": [
+      {
+       "musicPlaylistShelfRenderer": {
+        "contents": [
+         {
+          "musicResponsiveListItemRenderer": {
+           "thumbnail": {
+            "musicThumbnailRenderer": {
+             "thumbnail": {
+              "thumbnails": [
+               {
+                "url": "https://yt3.googleusercontent.com/WNd2sf4IF2vQ8IKDvzIKaW09R1_ejEdf5KoOHZn1EeVzOl-LlVWjvaVXAXJn23bAG1xcGnazTcXG11Mz=w60-h60-l90-rj",
+                "width": 60,
+                "height": 60
+               },
+               {
+                "url": "https://yt3.googleusercontent.com/WNd2sf4IF2vQ8IKDvzIKaW09R1_ejEdf5KoOHZn1EeVzOl-LlVWjvaVXAXJn23bAG1xcGnazTcXG11Mz=w120-h120-l90-rj",
+                "width": 120,
+                "height": 120
+               }
+              ]
+             }
+            }
+           },
+           "flexColumns": [
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Sheru Bhai Trance",
+                 "navigationEndpoint": {
+                  "watchEndpoint": {
+                   "videoId": "Q4jVLOlcta0",
+                   "playlistId": "OLAK5uy_mH8Np3ROVZBiaWUeaBziiVybndda3jruA",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "DeeJay Hemant Raj",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "UC25FhuZcXEvXL1Bk6KKRi2g",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            },
+            {
+             "musicResponsiveListItemFlexColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "Sheru Bhai Trance",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "MPREb_aY4BbIBp8Tl",
+                   "browseEndpointContextSupportedConfigs": {
+                    "browseEndpointContextMusicConfig": {
+                     "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "fixedColumns": [
+            {
+             "musicResponsiveListItemFixedColumnRenderer": {
+              "text": {
+               "runs": [
+                {
+                 "text": "2:22"
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "playlistItemData": {
+            "playlistSetVideoId": "090796A75D153932",
+            "videoId": "Q4jVLOlcta0",
+            "voteSortValue": 1795364667
+           }
+          }
+         }
+        ],
+        "collapsedItemCount": 1,
+        "contentsMultiSelectable": true,
+        "targetId": "OLAK5uy_mH8Np3ROVZBiaWUeaBziiVybndda3jruA"
+       }
+      }
+     ],
+     "targetId": "VLOLAK5uy_mH8Np3ROVZBiaWUeaBziiVybndda3jruA"
+    }
+   },
+   "tabs": [
+    {
+     "tabRenderer": {
+      "content": {
+       "sectionListRenderer": {
+        "targetId": "VLOLAK5uy_mH8Np3ROVZBiaWUeaBziiVybndda3jruA_header"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

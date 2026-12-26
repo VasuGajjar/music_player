@@ -1,0 +1,26 @@
+The Android app also contains these libraries, which don't come with Flutter's
+own list:
+
+NewPipeExtractor
+  Copyright Team NewPipe. GNU General Public License 3.0 or later.
+  https://github.com/TeamNewPipe/NewPipeExtractor
+
+OkHttp and Okio
+  Copyright Square, Inc. Apache License 2.0.
+  https://github.com/square/okhttp
+
+nanojson
+  Copyright The nanojson Authors. Apache License 2.0 or MIT License.
+  https://github.com/TeamNewPipe/nanojson
+
+jsoup
+  Copyright Jonathan Hedley. MIT License.
+  https://jsoup.org
+
+Rhino
+  Copyright Mozilla Foundation. Mozilla Public License 2.0.
+  https://github.com/mozilla/rhino
+
+Protocol Buffers
+  Copyright Google Inc. BSD 3-Clause License.
+  https://github.com/protocolbuffers/protobuf
