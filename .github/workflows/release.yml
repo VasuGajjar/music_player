@@ -1,0 +1,84 @@
+# Turns every new tag into a GitHub release with the APKs attached.
+# SETUP.md, "Releasing", has the secrets this needs.
+name: Release
+
+on:
+  push:
+    tags: ["**"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Gradle falls back to a debug key when there is no other. Nobody could
+      # update from a release signed with that, so stop here instead.
+      - name: Set up the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Set the secrets ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD. See SETUP.md, Releasing."
+            exit 1
+          fi
+          base64 --decode <<< "$KEYSTORE" > "$RUNNER_TEMP/rejoy.jks"
+          # A backslash means something in a properties file, so it is doubled.
+          password=${PASSWORD//\\/\\\\}
+          printf '%s\n' \
+            "storeFile=$RUNNER_TEMP/rejoy.jks" \
+            "storePassword=$password" \
+            "keyAlias=rejoy" \
+            "keyPassword=$password" > android/key.properties
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: 3.44.2
+
+      - name: Get the packages
+        run: flutter pub get --enforce-lockfile
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      # The tag names the version. The run number only ever goes up, which is
+      # what Android wants of a build number. Renaming this file restarts it.
+      - name: Build the APKs
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+        run: |
+          if [ -z "$FIREBASE_PROJECT_ID" ] || [ -z "$FIREBASE_API_KEY" ]; then
+            echo "::warning::Built without accounts: FIREBASE_PROJECT_ID or FIREBASE_API_KEY is not set."
+          fi
+          flutter build apk --release --split-per-abi \
+            --build-name="${GITHUB_REF_NAME#v}" \
+            --build-number="$GITHUB_RUN_NUMBER" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY"
+
+      # Without the version in their names, links to the latest APKs stay valid.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build/app/outputs/flutter-apk
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            mv "app-$abi-release.apk" "rejoy-$abi.apk"
+          done
+          gh release create "$GITHUB_REF_NAME" rejoy-*.apk --verify-tag --generate-notes

@@ -1,5 +1,5 @@
 /// The Firebase project that keeps the accounts. It belongs to whoever builds
-/// the app; see README.md.
+/// the app; see SETUP.md.
 class FirebaseProject {
   const FirebaseProject({required this.id, required this.apiKey});
 

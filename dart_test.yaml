@@ -6,4 +6,4 @@ tags:
   # Talks to Firebase's emulators, on this computer. Run with:
   #   firebase emulators:exec --project demo-rejoy "flutter test --tags firebase --run-skipped"
   firebase:
-    skip: "Needs Firebase's emulators. See README.md."
+    skip: "Needs Firebase's emulators. See CONTRIBUTING.md."

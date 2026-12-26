@@ -6,7 +6,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Describes the key that release builds are signed with. Not in version control; see README.md.
+// Describes the key that release builds are signed with. Not in version control; see SETUP.md.
 val signingKey = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }

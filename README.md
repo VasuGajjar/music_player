@@ -1,194 +1,143 @@
-# Rejoy
+<p align="center">
+  <img src="docs/images/banner.png" alt="Rejoy: the music player, reimagined. No ads, no tracking, no account needed." width="100%">
+</p>
 
-A music player for Android. It plays from YouTube Music, without an account and
-without ads, and is free software.
+<p align="center">
+  <a href="#installing"><img src="https://img.shields.io/badge/Android-7.0%2B-F2B441?style=flat-square&labelColor=12110F" alt="Android 7.0 or newer"></a>
+  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/built_with-Flutter-FE8A2C?style=flat-square&labelColor=12110F" alt="Built with Flutter"></a>
+  <a href="#privacy"><img src="https://img.shields.io/badge/ads-none-FE593C?style=flat-square&labelColor=12110F" alt="Ads: none"></a>
+  <a href="#privacy"><img src="https://img.shields.io/badge/trackers-none-F7364E?style=flat-square&labelColor=12110F" alt="Trackers: none"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-EB1D60?style=flat-square&labelColor=12110F" alt="Licence: GPL 3.0"></a>
+</p>
 
-- Browse new releases, moods and playlists, and search for songs, artists and
-  playlists
-- Artists have a profile with their top songs, albums and playlists: tap the name
-  in the player
-- Songs only: music videos never show up in a search, and sit below the songs in
-  playlists
-- Plays in the background, with controls on the lock screen
-- Saves songs to the phone, for offline listening
-- Playlists, likes and history stay on the phone. With an account, which is
-  optional, playlists and likes are on all your phones
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#installing">Installing</a> ·
+  <a href="#building-it-yourself">Building</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
 
-It is not affiliated with YouTube or Google. Using YouTube this way is against
-its terms of service.
+Rejoy is a music player for Android that puts the joy back into listening. Open it
+and press play: no ads between songs, no account to make first, and no tracking
+built in. It plays from YouTube Music, and it is free software.
 
-## Structure
+## Features
 
-The app follows Flutter's
-[architecture guide](https://docs.flutter.dev/app-architecture/guide): screens
-are grouped by feature, while data and models, which nearly every screen uses,
-are shared.
+**Find something to play**
 
-```
-lib/
-├── main.dart
-├── app.dart                  app-wide cubits, theme, router
-├── licenses.dart             licences to show in settings
-├── config/dependencies.dart  picks the implementation behind each repository
-├── routing/                  every address, and the page it opens
-├── domain/models/            Track, Playlist, Download, ... (plain Dart)
-├── data/
-│   ├── repositories/         the app's state, and the rules for changing it
-│   └── services/             YouTube Music, Firebase, audio, files, samples
-├── media_session/            playback as Android shows it: lock screen, headset
-└── ui/
-    ├── core/                 theme, formatters, widgets shared by features
-    ├── shell/                tabs and mini player
-    └── home/ search/ mood/ artist/ library/ playlist/ player/ join/ account/
-        settings/
-        ├── cubit/            what the screen shows
-        └── widgets/          the screen and its parts
-assets/                       covers and icons (SVG), font
-firebase/                     who may read and change what in the database
-test/                         mirrors lib/
-```
+- New releases, moods and playlists to browse
+- Search for songs, artists and playlists
+- Songs, not music videos: they never show up in a search, and sit below the songs
+  in playlists
+- Artist pages with top songs, albums, playlists and similar artists. Tap the name
+  in the player to open one
 
-- Dependencies point one way: widgets → cubits → repositories → services.
-- `domain/` and `data/repositories/` don't import Flutter. A service may, when it
-  wraps a plugin or talks to the Android side.
-- Repositories expose `current` and `changes`. Cubits turn those into state for
-  one screen.
-- Colours and text styles come from `ui/core/theme/`, never from a widget.
+**Listen without interruptions**
 
-## Where the music comes from
+- A player that takes on the colours of each cover
+- Plays in the background, with controls on the lock screen and on your headphones
+- A queue you can drag into order. Swipe a song right to add it
+- Loads the next song ahead, and picks up where it was when a connection drops
 
-There is no official way to do this, so it takes two unofficial ones.
+**Take it with you**
 
-**What there is to play** comes from the JSON that YouTube Music's own website
-uses. `InnerTubeClient` asks for a page and `music_parser.dart` turns it into
-models. Every item says whether it is a song or a video, which is how videos are
-kept out.
+- Save a song with a swipe to the left, or a whole playlist with one tap
+- Offline mode, which only plays what is on the phone
+- Downloads wait for Wi-Fi, unless you say otherwise
 
-**The sound** comes from links that only YouTube can hand out.
-[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) gets them, in
-`YouTubeStreams.kt`. YouTube often cuts such a link off, at once or after about a
-minute. `ResumingAudioReader` then gets a new one and carries on from the same
-byte. The player and downloads both read through it.
+**Make it yours**
 
-### When it stops working
+- Playlists of your own, with suggestions for songs that fit
+- Likes, and the songs you played recently
+- An optional account, for the same playlists and likes on all your phones
 
-It will, now and then: YouTube changes things without notice.
+## Screenshots
 
-1. Find out which half broke:
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/images/home.png" alt="Home: your playlists, new releases and playlists to browse"><br><b>Home</b></td>
+    <td align="center" width="25%"><img src="docs/images/player.png" alt="Player: a song playing, in the yellow of its cover"><br><b>Player</b></td>
+    <td align="center" width="25%"><img src="docs/images/search.png" alt="Search: moods, and popular songs"><br><b>Search</b></td>
+    <td align="center" width="25%"><img src="docs/images/artist.png" alt="Artist: top songs, playlists and similar artists"><br><b>Artist</b></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="docs/images/playlist.png" alt="Playlist: its songs, with buttons to save, add, edit and play"><br><b>Playlist</b></td>
+    <td align="center" width="25%"><img src="docs/images/queue.png" alt="Up next: the queue, with handles to drag songs by"><br><b>Queue</b></td>
+    <td align="center" width="25%"><img src="docs/images/saved.png" alt="Saved on phone: songs ready to play offline"><br><b>Offline</b></td>
+    <td align="center" width="25%"><img src="docs/images/settings.png" alt="Settings: offline mode, Wi-Fi only and storage used"><br><b>Settings</b></td>
+  </tr>
+</table>
 
-   ```bash
-   flutter test --tags live --run-skipped
-   ```
+<p align="center"><sub>The real app, playing made-up songs by made-up artists.</sub></p>
 
-   This asks the real YouTube Music for every kind of page. If it fails, the
-   parser needs a fix. The recorded answers in `test/fixtures/` show what it
-   expects.
-2. If that passes but nothing plays, update NewPipeExtractor in
-   `android/app/build.gradle.kts` to its
-   [latest release](https://github.com/TeamNewPipe/NewPipeExtractor/releases).
-   From v0.27.2 on it needs Kotlin 2.5, set in `android/settings.gradle.kts`.
-3. To test the sound by itself, on a device or emulator:
+## Privacy
 
-   ```bash
-   flutter test integration_test/playback_test.dart
-   ```
+Rejoy has no ads, no analytics, no crash reports and no trackers. It tells its
+makers nothing about you or what you play.
 
-## Accounts
+| What | Where it goes |
+|---|---|
+| Playlists, likes, history, settings and saved songs | They stay on your phone. Android's own backup may keep a copy, if you have it switched on. |
+| What you search for, open and play | To YouTube, which the music comes from. Rejoy asks as a visitor who isn't signed in. Like any website, YouTube sees your IP address. |
+| Your email address, password, playlists and likes | To Firebase, Google's service for accounts, and only if you make one. Your history is never sent. Deleting the account, in the settings, erases them. |
 
-Accounts are kept by a [Firebase](https://firebase.google.com) project of your
-own. Without one the app works too, but doesn't offer to sign in.
+You don't have to take our word for it: all of the code is here.
 
-Firebase's Android libraries for this aren't all free software, so they can't be
-combined with NewPipeExtractor. The app uses Firebase's REST interfaces instead:
-`FirebaseAuthClient` signs in, and `FirestoreLibrary` loads and saves playlists.
+## Installing
 
-The phone's own copy is the one that counts. `FirebaseSyncRepository` merges it
-with the account's when the app starts or comes back into view, and shortly after
-every change. `library_merge.dart` has the rules for what wins.
+Rejoy needs Android 7.0 or newer.
 
-### Setting it up
+1. Download the newest APK from the
+   [releases](https://github.com/VasuGajjar/music_player/releases). Most phones
+   need `rejoy-arm64-v8a.apk`. Older ones with a 32-bit processor need
+   `rejoy-armeabi-v7a.apk`.
+2. Open it on your phone. Android asks once whether your browser may install apps.
 
-1. Install the [Firebase CLI](https://firebase.google.com/docs/cli), then create a
-   project and put this app in it:
+Rejoy doesn't update itself. To hear about new versions, choose Watch, Custom,
+Releases at the top of this page.
 
-   ```bash
-   firebase login
-   firebase projects:create your-project-id
-   firebase apps:create WEB Rejoy --project your-project-id
-   ```
+## Building it yourself
 
-2. Choose where the database will be, in `firebase.json`. It can't be moved
-   later. Then create it, publish the rules and switch on signing in:
-
-   ```bash
-   firebase deploy --only firestore,auth --project your-project-id
-   ```
-
-   Right after creating a project this may fail for a few minutes with a
-   permission error.
-
-3. Copy `firebase_project.example.json` to `firebase_project.json`, which git
-   ignores, and fill in what this prints:
-
-   ```bash
-   firebase apps:sdkconfig WEB --project your-project-id
-   ```
-
-4. Name that file whenever you run or build the app:
-
-   ```bash
-   flutter run --dart-define-from-file=firebase_project.json
-   ```
-
-## What is still made up
-
-`lib/config/dependencies.dart` decides what the app runs on: `live()` for real,
-`sample()` for tests. Sharing a playlist with friends only exists in the second.
-`Session.hasSharing` keeps it out of sight.
-
-## Tests
+With [Flutter](https://docs.flutter.dev/get-started/install) installed and a phone
+connected:
 
 ```bash
-flutter test
+git clone https://github.com/VasuGajjar/music_player.git
+cd music_player
+flutter run
 ```
 
-Widget tests run the whole app on sample data, so there is nothing to mock. Tests
-of accounts use `FakeFirebase`. To check that the real one answers the same way,
-and that the rules keep accounts apart, run its emulators (this needs Java 25):
+| Guide | What it covers |
+|---|---|
+| [Setup](SETUP.md) | Running the app, switching on accounts, building and releasing |
+| [Project](PROJECT.md) | How the code is arranged, and where the music comes from |
+| [Contributing](CONTRIBUTING.md) | Running the tests, and fixing the music when it stops |
 
-```bash
-firebase emulators:exec --project demo-rejoy "flutter test --tags firebase --run-skipped"
-```
+## Contributing
 
-## Building a release
+Found a bug, or missing something?
+[Open an issue](https://github.com/VasuGajjar/music_player/issues). To change the
+code, start with [Contributing](CONTRIBUTING.md).
 
-Create a key once, and keep it safe: updates must be signed with the same one.
+## Thanks to
 
-```bash
-keytool -genkey -v -keystore ~/rejoy.jks -keyalg RSA -keysize 2048 -validity 10000 -alias rejoy
-```
-
-Describe it in `android/key.properties`, which git ignores:
-
-```properties
-storeFile=/home/you/rejoy.jks
-storePassword=...
-keyAlias=rejoy
-keyPassword=...
-```
-
-Then build one APK for each kind of processor. Leave out the last part to build
-without accounts:
-
-```bash
-flutter build apk --release --split-per-abi --dart-define-from-file=firebase_project.json
-```
+- [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor), which finds
+  the sound
+- [Flutter](https://flutter.dev), [just_audio](https://pub.dev/packages/just_audio)
+  and [audio_service](https://pub.dev/packages/audio_service), which the app is
+  built on
+- [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), the typeface
 
 ## Licence
 
-[GNU General Public License 3.0](LICENSE), as NewPipeExtractor requires. Whoever
-you give the app to may ask for its source code.
+[GNU General Public License 3.0](LICENSE), as NewPipeExtractor requires. You may
+use, study, share and change Rejoy. Whoever you give the app to may ask for its
+source code.
 
-The font is Schibsted Grotesk, under the
-[SIL Open Font License](assets/fonts/OFL.txt). Other libraries are listed in the
-app under Settings, Licences.
+The font is under the [SIL Open Font License](assets/fonts/OFL.txt). Other
+libraries are listed in the app under Settings, Licences.
+
+Rejoy is not affiliated with YouTube or Google. Using YouTube this way is against
+its terms of service.
