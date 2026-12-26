@@ -67,13 +67,14 @@ class Playlist extends Equatable {
   bool contains(Track track) => entries.any((e) => e.track.id == track.id);
 
   Playlist copyWith({
+    String? id,
     String? name,
     List<PlaylistEntry>? entries,
     List<Member>? members,
     bool? friendsCanAdd,
     bool? requiresSignIn,
   }) => Playlist(
-    id: id,
+    id: id ?? this.id,
     name: name ?? this.name,
     cover: cover,
     entries: entries ?? this.entries,

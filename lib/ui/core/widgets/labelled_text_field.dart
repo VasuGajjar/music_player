@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme_context.dart';
 
+enum TextFieldKind { text, email, password, newPassword }
+
 /// A dark text field with its label above it.
 class LabelledTextField extends StatelessWidget {
   const LabelledTextField({
@@ -11,6 +13,7 @@ class LabelledTextField extends StatelessWidget {
     required this.onSubmitted,
     super.key,
     this.gap = 8,
+    this.kind = TextFieldKind.text,
   });
 
   final String label;
@@ -18,6 +21,12 @@ class LabelledTextField extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onSubmitted;
   final double gap;
+
+  /// Picks the keyboard, and what the phone offers to fill in.
+  final TextFieldKind kind;
+
+  bool get _isPassword =>
+      kind == TextFieldKind.password || kind == TextFieldKind.newPassword;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +43,29 @@ class LabelledTextField extends StatelessWidget {
           TextField(
             controller: controller,
             onSubmitted: (_) => onSubmitted(),
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.done,
+            obscureText: _isPassword,
+            // A password or address is typed as it is.
+            autocorrect: kind == TextFieldKind.text,
+            enableSuggestions: kind == TextFieldKind.text,
+            keyboardType: kind == TextFieldKind.email
+                ? TextInputType.emailAddress
+                : null,
+            autofillHints: switch (kind) {
+              TextFieldKind.text => null,
+              TextFieldKind.email => const [
+                AutofillHints.username,
+                AutofillHints.email,
+              ],
+              TextFieldKind.password => const [AutofillHints.password],
+              TextFieldKind.newPassword => const [AutofillHints.newPassword],
+            },
+            textCapitalization: kind == TextFieldKind.text
+                ? TextCapitalization.sentences
+                : TextCapitalization.none,
+            // Another field follows an address.
+            textInputAction: kind == TextFieldKind.email
+                ? TextInputAction.next
+                : TextInputAction.done,
             style: style,
             decoration: InputDecoration(
               hintText: hint,

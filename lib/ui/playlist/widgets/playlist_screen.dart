@@ -44,11 +44,15 @@ class _PlaylistView extends StatelessWidget {
         slivers: [
           const ScreenSection(bottom: 18, child: PageBackButton()),
           ScreenSection(
-            child: state.hasFailed
-                ? LoadFailureMessage(
-                    onRetry: context.read<PlaylistCubit>().load,
-                  )
-                : const LoadingMessage(),
+            child: switch (state) {
+              PlaylistState(isDeleted: true) => const Text(
+                'This playlist was deleted.',
+              ),
+              PlaylistState(hasFailed: true) => LoadFailureMessage(
+                onRetry: context.read<PlaylistCubit>().load,
+              ),
+              _ => const LoadingMessage(),
+            },
           ),
         ],
       );

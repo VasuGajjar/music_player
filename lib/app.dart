@@ -34,8 +34,20 @@ class _ViberAppState extends State<ViberApp> {
     initialLocation: widget.initialLocation,
   );
 
+  /// Other phones may have changed something while this one was in a pocket.
+  late final _lifecycle = AppLifecycleListener(
+    onResume: widget.dependencies.sync.syncNow,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _router.dispose();
     widget.dependencies.dispose();
     super.dispose();
@@ -49,6 +61,7 @@ class _ViberAppState extends State<ViberApp> {
         RepositoryProvider.value(value: d.catalog),
         RepositoryProvider.value(value: d.settings),
         RepositoryProvider.value(value: d.session),
+        RepositoryProvider.value(value: d.sync),
         RepositoryProvider.value(value: d.library),
         RepositoryProvider.value(value: d.history),
         RepositoryProvider.value(value: d.downloads),
@@ -63,7 +76,9 @@ class _ViberAppState extends State<ViberApp> {
               announcements: d.playback.failures.map(playbackFailureMessage),
             ),
           ),
-          BlocProvider(create: (_) => SettingsCubit(d.settings, d.session)),
+          BlocProvider(
+            create: (_) => SettingsCubit(d.settings, d.session, d.sync),
+          ),
           BlocProvider(create: (_) => DownloadsCubit(d.downloads, d.settings)),
           BlocProvider(
             create: (_) =>

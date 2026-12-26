@@ -13,7 +13,12 @@ abstract interface class LibraryRepository {
     required bool friendsCanAdd,
   });
 
+  /// Renames one of the user's playlists. A blank [name] changes nothing.
+  Future<void> renamePlaylist(String playlistId, String name);
+  Future<void> deletePlaylist(String playlistId);
+
   Future<void> addTrack(String playlistId, Track track);
+  Future<void> removeTrack(String playlistId, String trackId);
   Future<void> addMember(String playlistId, Member member);
   Future<void> updateSharing(
     String playlistId, {
@@ -25,5 +30,8 @@ abstract interface class LibraryRepository {
   Future<void> setAdded(Playlist playlist, {required bool added});
 
   Future<void> toggleLike(String trackId);
+
+  /// Puts [library] in the place of everything here.
+  Future<void> replace(Library library);
   void dispose();
 }

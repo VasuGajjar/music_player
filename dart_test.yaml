@@ -3,3 +3,7 @@ tags:
   #   flutter test --tags live --run-skipped
   live:
     skip: "Needs the internet. Run with --tags live --run-skipped."
+  # Talks to Firebase's emulators, on this computer. Run with:
+  #   firebase emulators:exec --project demo-viber "flutter test --tags firebase --run-skipped"
+  firebase:
+    skip: "Needs Firebase's emulators. See README.md."

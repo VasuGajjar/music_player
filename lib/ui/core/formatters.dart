@@ -1,4 +1,5 @@
 import '../../domain/models/playlist.dart';
+import '../../domain/models/sync_state.dart';
 import '../../domain/models/track.dart';
 
 /// `1:12`, or `1:02:05` past an hour.
@@ -32,6 +33,19 @@ String playlistSubtitle(Playlist playlist) => [
   if (playlist.members.isNotEmpty)
     'with ${_joinNames([for (final m in playlist.members) m.name])}',
 ].join(', ');
+
+/// How syncing is going, for who is signed in.
+String syncMessage(SyncState sync) => switch (sync) {
+  SyncState(status: SyncStatus.syncing || SyncStatus.off) => 'Syncing…',
+  SyncState(status: SyncStatus.waiting) => "Syncs once you're back online.",
+  SyncState(status: SyncStatus.failed) =>
+    "Couldn't sync. Viber will try again.",
+  SyncState(tooLong: []) => 'Your playlists are up to date.',
+  SyncState(tooLong: [final name]) =>
+    '$name is too long to sync, so it stays on this phone.',
+  SyncState(tooLong: final names) =>
+    '${_joinNames(names)} are too long to sync, so they stay on this phone.',
+};
 
 String _joinNames(List<String> names) => names.length == 1
     ? names.single

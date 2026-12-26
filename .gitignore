@@ -42,3 +42,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Whose Firebase project keeps the accounts. See README.md.
+/firebase_project.json
+/.firebaserc
+/.firebase/
+firebase-debug.log
+firestore-debug.log

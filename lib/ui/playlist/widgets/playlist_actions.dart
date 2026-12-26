@@ -13,6 +13,7 @@ import '../../player/player_actions.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../cubit/playlist_cubit.dart';
 import 'add_songs_sheet.dart';
+import 'edit_playlist_sheet.dart';
 import 'share_sheet.dart';
 
 /// What can be done with a playlist. Only its owner can add to it, and only
@@ -29,8 +30,8 @@ class PlaylistActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final signedIn = context.select(
-      (SettingsCubit cubit) => cubit.state.signedIn,
+    final canShare = context.select(
+      (SettingsCubit cubit) => cubit.state.canShare,
     );
     return Row(
       spacing: 8,
@@ -40,7 +41,7 @@ class PlaylistActions extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (playlist.isOwn && signedIn)
+              if (playlist.isOwn && canShare)
                 PillButton(
                   label: 'Share',
                   background: context.colors.inverseSurface,
@@ -55,6 +56,16 @@ class PlaylistActions extends StatelessWidget {
                   label: 'Add songs',
                   background: context.colors.surfaceContainer,
                   onPressed: () => showAddSongsSheet(context, playlist.id),
+                ),
+              if (playlist.isOwn)
+                RoundIconButton(
+                  icon: AppIcons.edit,
+                  label: 'Edit playlist',
+                  background: context.colors.surfaceContainer,
+                  onPressed: () => showEditPlaylistSheet(
+                    context,
+                    context.read<PlaylistCubit>(),
+                  ),
                 ),
             ],
           ),

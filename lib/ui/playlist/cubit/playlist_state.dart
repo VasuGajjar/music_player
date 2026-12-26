@@ -6,6 +6,7 @@ class PlaylistState extends Equatable {
     this.isAdded = false,
     this.isMissing = false,
     this.hasFailed = false,
+    this.isDeleted = false,
   });
 
   /// Null until found.
@@ -20,6 +21,15 @@ class PlaylistState extends Equatable {
   /// Whether it couldn't be loaded, and may be there.
   final bool hasFailed;
 
+  /// Whether it was the user's own, and was deleted while it was open.
+  final bool isDeleted;
+
   @override
-  List<Object?> get props => [playlist, isAdded, isMissing, hasFailed];
+  List<Object?> get props => [
+    playlist,
+    isAdded,
+    isMissing,
+    hasFailed,
+    isDeleted,
+  ];
 }

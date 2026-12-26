@@ -11,7 +11,8 @@ without ads, and is free software.
   playlists
 - Plays in the background, with controls on the lock screen
 - Saves songs to the phone, for offline listening
-- Playlists, likes and history stay on the phone
+- Playlists, likes and history stay on the phone. With an account, which is
+  optional, playlists and likes are on all your phones
 
 It is not affiliated with YouTube or Google. Using YouTube this way is against
 its terms of service.
@@ -33,15 +34,17 @@ lib/
 ├── domain/models/            Track, Playlist, Download, ... (plain Dart)
 ├── data/
 │   ├── repositories/         the app's state, and the rules for changing it
-│   └── services/             YouTube Music, audio, files, sample catalogue
+│   └── services/             YouTube Music, Firebase, audio, files, samples
 ├── media_session/            playback as Android shows it: lock screen, headset
 └── ui/
     ├── core/                 theme, formatters, widgets shared by features
     ├── shell/                tabs and mini player
-    └── home/ search/ mood/ artist/ library/ playlist/ player/ join/ settings/
+    └── home/ search/ mood/ artist/ library/ playlist/ player/ join/ account/
+        settings/
         ├── cubit/            what the screen shows
         └── widgets/          the screen and its parts
 assets/                       covers and icons (SVG), font
+firebase/                     who may read and change what in the database
 test/                         mirrors lib/
 ```
 
@@ -90,11 +93,58 @@ It will, now and then: YouTube changes things without notice.
    flutter test integration_test/playback_test.dart
    ```
 
+## Accounts
+
+Accounts are kept by a [Firebase](https://firebase.google.com) project of your
+own. Without one the app works too, but doesn't offer to sign in.
+
+Firebase's Android libraries for this aren't all free software, so they can't be
+combined with NewPipeExtractor. The app uses Firebase's REST interfaces instead:
+`FirebaseAuthClient` signs in, and `FirestoreLibrary` loads and saves playlists.
+
+The phone's own copy is the one that counts. `FirebaseSyncRepository` merges it
+with the account's when the app starts or comes back into view, and shortly after
+every change. `library_merge.dart` has the rules for what wins.
+
+### Setting it up
+
+1. Install the [Firebase CLI](https://firebase.google.com/docs/cli), then create a
+   project and put this app in it:
+
+   ```bash
+   firebase login
+   firebase projects:create your-project-id
+   firebase apps:create WEB Viber --project your-project-id
+   ```
+
+2. Choose where the database will be, in `firebase.json`. It can't be moved
+   later. Then create it, publish the rules and switch on signing in:
+
+   ```bash
+   firebase deploy --only firestore,auth --project your-project-id
+   ```
+
+   Right after creating a project this may fail for a few minutes with a
+   permission error.
+
+3. Copy `firebase_project.example.json` to `firebase_project.json`, which git
+   ignores, and fill in what this prints:
+
+   ```bash
+   firebase apps:sdkconfig WEB --project your-project-id
+   ```
+
+4. Name that file whenever you run or build the app:
+
+   ```bash
+   flutter run --dart-define-from-file=firebase_project.json
+   ```
+
 ## What is still made up
 
 `lib/config/dependencies.dart` decides what the app runs on: `live()` for real,
-`sample()` for tests. Accounts and sharing only exist in the second. To add
-them, implement `SessionRepository` and `LibraryRepository`.
+`sample()` for tests. Sharing a playlist with friends only exists in the second.
+`Session.hasSharing` keeps it out of sight.
 
 ## Tests
 
@@ -102,7 +152,13 @@ them, implement `SessionRepository` and `LibraryRepository`.
 flutter test
 ```
 
-Widget tests run the whole app on sample data, so there is nothing to mock.
+Widget tests run the whole app on sample data, so there is nothing to mock. Tests
+of accounts use `FakeFirebase`. To check that the real one answers the same way,
+and that the rules keep accounts apart, run its emulators (this needs Java 25):
+
+```bash
+firebase emulators:exec --project demo-viber "flutter test --tags firebase --run-skipped"
+```
 
 ## Building a release
 
@@ -121,10 +177,11 @@ keyAlias=viber
 keyPassword=...
 ```
 
-Then build one APK for each kind of processor:
+Then build one APK for each kind of processor. Leave out the last part to build
+without accounts:
 
 ```bash
-flutter build apk --release --split-per-abi
+flutter build apk --release --split-per-abi --dart-define-from-file=firebase_project.json
 ```
 
 ## Licence

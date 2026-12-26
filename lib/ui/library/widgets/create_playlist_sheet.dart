@@ -50,8 +50,8 @@ class _CreatePlaylistFormState extends State<_CreatePlaylistForm> {
 
   @override
   Widget build(BuildContext context) {
-    final signedIn = context.select(
-      (SettingsCubit cubit) => cubit.state.signedIn,
+    final canShare = context.select(
+      (SettingsCubit cubit) => cubit.state.canShare,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,7 +63,7 @@ class _CreatePlaylistFormState extends State<_CreatePlaylistForm> {
           controller: _name,
           onSubmitted: _create,
         ),
-        if (signedIn)
+        if (canShare)
           SettingSwitch(
             title: 'Friends can add songs',
             subtitle: 'Once you share the link',

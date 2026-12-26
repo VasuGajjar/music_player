@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../data/repositories/catalog_repository.dart';
 import '../../../data/repositories/library_repository.dart';
 import '../../../domain/models/playlist.dart';
+import '../../../domain/models/track.dart';
 import '../../core/cubit/watching_cubit.dart';
 
 part 'playlist_state.dart';
@@ -20,6 +21,10 @@ class PlaylistCubit extends WatchingCubit<PlaylistState> {
 
   /// From the catalogue, if it isn't the user's own.
   Playlist? _found;
+
+  /// Set once the user deletes it from here, so it stays in view on the way
+  /// out.
+  bool _isLeaving = false;
 
   Future<void> load() async {
     _refresh();
@@ -46,6 +51,15 @@ class PlaylistCubit extends WatchingCubit<PlaylistState> {
     return added;
   }
 
+  Future<void> rename(String name) => _library.renamePlaylist(id, name);
+
+  Future<void> removeTrack(Track track) => _library.removeTrack(id, track.id);
+
+  Future<void> delete() {
+    _isLeaving = true;
+    return _library.deletePlaylist(id);
+  }
+
   Future<void> setFriendsCanAdd(bool value) =>
       _library.updateSharing(id, friendsCanAdd: value);
 
@@ -53,12 +67,16 @@ class PlaylistCubit extends WatchingCubit<PlaylistState> {
       _library.updateSharing(id, requiresSignIn: value);
 
   void _refresh() {
+    if (_isLeaving) return;
     final library = _library.current;
     final added = library.added.where((p) => p.id == id).firstOrNull;
     // Keep an added playlist at hand, so it stays open after being taken out.
     _found ??= added;
     final playlist = library.own.where((p) => p.id == id).firstOrNull ?? _found;
-    if (playlist == null) return;
+    if (playlist == null) {
+      if (state.playlist != null) emit(const PlaylistState(isDeleted: true));
+      return;
+    }
     emit(PlaylistState(playlist: playlist, isAdded: added != null));
   }
 }

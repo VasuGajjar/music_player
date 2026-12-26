@@ -7,9 +7,12 @@ import 'package:music_player/data/repositories/in_memory_history_repository.dart
 import 'package:music_player/data/repositories/in_memory_library_repository.dart';
 import 'package:music_player/data/repositories/in_memory_session_repository.dart';
 import 'package:music_player/data/repositories/in_memory_settings_repository.dart';
+import 'package:music_player/data/repositories/in_memory_sync_repository.dart';
 import 'package:music_player/data/repositories/playback_repository.dart';
 import 'package:music_player/data/repositories/sample_catalog_repository.dart';
+import 'package:music_player/data/repositories/session_repository.dart';
 import 'package:music_player/data/repositories/simulated_download_repository.dart';
+import 'package:music_player/data/repositories/sync_repository.dart';
 import 'package:music_player/data/services/audio_engine.dart';
 import 'package:music_player/data/services/sample_catalog.dart';
 import 'package:music_player/data/services/simulated_audio_engine.dart';
@@ -40,6 +43,8 @@ Future<Dependencies> pumpApp(
   bool offline = false,
   bool signedIn = false,
   bool canSignIn = true,
+  SessionRepository? session,
+  SyncRepository sync = const InMemorySyncRepository(),
   List<Download>? downloads,
   Library? library,
   CatalogRepository catalog = const SampleCatalogRepository(),
@@ -67,9 +72,15 @@ Future<Dependencies> pumpApp(
   final dependencies = Dependencies(
     catalog: catalog,
     settings: settings,
-    session: InMemorySessionRepository(
-      SampleCatalog.session.copyWith(signedIn: signedIn, canSignIn: canSignIn),
-    ),
+    session:
+        session ??
+        InMemorySessionRepository(
+          SampleCatalog.session.copyWith(
+            signedIn: signedIn,
+            canSignIn: canSignIn,
+          ),
+        ),
+    sync: sync,
     library: InMemoryLibraryRepository(library ?? SampleCatalog.library),
     history: history,
     downloads: downloadRepository,

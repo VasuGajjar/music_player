@@ -52,16 +52,16 @@ List<Track> tracksFromJson(Object? json) => [
 ];
 
 Object? libraryToJson(Library library) => {
-  'own': [for (final playlist in library.own) _playlistToJson(playlist)],
-  'added': [for (final playlist in library.added) _playlistToJson(playlist)],
+  'own': [for (final playlist in library.own) playlistToJson(playlist)],
+  'added': [for (final playlist in library.added) playlistToJson(playlist)],
   'liked': library.likedTrackIds.toList(),
 };
 
 Library libraryFromJson(Object? json) {
   final map = json! as Map<String, Object?>;
   return Library(
-    own: [for (final p in _list(map['own'])) _playlistFromJson(p)],
-    added: [for (final p in _list(map['added'])) _playlistFromJson(p)],
+    own: [for (final p in _list(map['own'])) playlistFromJson(p)],
+    added: [for (final p in _list(map['added'])) playlistFromJson(p)],
     likedTrackIds: _list(map['liked']).cast<String>().toSet(),
   );
 }
@@ -100,7 +100,7 @@ List<Download> downloadsFromJson(Object? json) => [
     ),
 ];
 
-Object? _playlistToJson(Playlist playlist) => {
+Object? playlistToJson(Playlist playlist) => {
   'id': playlist.id,
   'name': playlist.name,
   'cover': playlist.cover.name,
@@ -119,7 +119,7 @@ Object? _playlistToJson(Playlist playlist) => {
   ],
 };
 
-Playlist _playlistFromJson(Object? json) {
+Playlist playlistFromJson(Object? json) {
   final map = json! as Map<String, Object?>;
   final id = map['id']! as String;
   return Playlist(

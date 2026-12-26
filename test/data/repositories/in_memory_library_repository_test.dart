@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_player/data/repositories/in_memory_library_repository.dart';
 import 'package:music_player/domain/models/cover_style.dart';
+import 'package:music_player/domain/models/library.dart';
 import 'package:music_player/domain/models/playlist.dart';
 
 import '../../helpers/tracks.dart';
@@ -32,15 +33,59 @@ void main() {
     expect((await create('   ')).name, 'New playlist');
   });
 
-  test('ids are slugs, and stay unique when names repeat', () async {
-    expect((await create('Road Trip, 2026!')).id, 'road-trip-2026');
-    expect((await create('Mix')).id, 'mix');
-    expect((await create('Mix')).id, 'mix-2');
+  test('ids are slugs that no other phone would pick too', () async {
+    expect(
+      (await create('Road Trip, 2026!')).id,
+      matches(r'^road-trip-2026-[a-z0-9]{6}$'),
+    );
+    final other = InMemoryLibraryRepository();
+    addTearDown(other.dispose);
+    final there = await other.createPlaylist(name: 'Mix', friendsCanAdd: true);
+    expect((await create('Mix')).id, isNot(there.id));
   });
 
   test('a name with no Latin letters still gets a usable id', () async {
-    expect((await create('ગીતો')).id, 'playlist');
-    expect((await create('🎧🎧')).id, 'playlist-2');
+    expect((await create('ગીતો')).id, matches(r'^playlist-[a-z0-9]{6}$'));
+  });
+
+  test('a playlist can be renamed, but not to nothing', () async {
+    final playlist = await create('Mix');
+    await library.renamePlaylist(playlist.id, '  Road trip ');
+    expect(library.current.own.single.name, 'Road trip');
+    expect(library.current.own.single.id, playlist.id);
+
+    await library.renamePlaylist(playlist.id, '   ');
+    expect(library.current.own.single.name, 'Road trip');
+  });
+
+  test('deleting a playlist leaves the others', () async {
+    await create('Stays');
+    final playlist = await create('Goes');
+    await library.deletePlaylist(playlist.id);
+
+    expect(library.current.own.single.name, 'Stays');
+  });
+
+  test('a song can be taken off one playlist', () async {
+    final a = await create('A');
+    final b = await create('B');
+    for (final playlist in [a, b]) {
+      await library.addTrack(playlist.id, track('x'));
+      await library.addTrack(playlist.id, track('y'));
+    }
+    await library.removeTrack(a.id, 'x');
+
+    final [stillBoth, onlyY] = library.current.own;
+    expect([for (final t in stillBoth.tracks) t.id], ['x', 'y']);
+    expect([for (final t in onlyY.tracks) t.id], ['y']);
+  });
+
+  test('the whole library can be replaced', () async {
+    await create('Mix');
+    const next = Library(likedTrackIds: {'a'});
+    await library.replace(next);
+
+    expect(library.current, next);
   });
 
   test('songs you add are credited to you', () async {

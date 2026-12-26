@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/models/session.dart';
 import '../../../routing/routes.dart';
+import '../../account/widgets/delete_account_sheet.dart';
+import '../../account/widgets/sign_in_sheet.dart';
 import '../../core/downloads/downloads_cubit.dart';
 import '../../core/formatters.dart';
 import '../../core/theme/theme_context.dart';
@@ -29,7 +32,9 @@ class _SettingsSheet extends StatelessWidget {
       spacing: 18,
       children: [
         if (state.canSignIn)
-          _AccountCard(signedIn: state.signedIn, onToggle: cubit.toggleSignIn),
+          state.signedIn
+              ? _AccountCard(state: state, onSignOut: cubit.signOut)
+              : _GuestCard(needsNewSignIn: state.session.needsNewSignIn),
         Column(
           // 16 in the design, where switches have no touch area around them.
           spacing: 16 - SettingSwitch.touchPadding,
@@ -56,11 +61,71 @@ class _SettingsSheet extends StatelessWidget {
   }
 }
 
-class _AccountCard extends StatelessWidget {
-  const _AccountCard({required this.signedIn, required this.onToggle});
+/// For who isn't signed in.
+class _GuestCard extends StatelessWidget {
+  const _GuestCard({required this.needsNewSignIn});
 
-  final bool signedIn;
-  final VoidCallback onToggle;
+  /// See [Session.needsNewSignIn].
+  final bool needsNewSignIn;
+
+  @override
+  Widget build(BuildContext context) => _Card(
+    title: needsNewSignIn
+        ? "You've been signed out"
+        : "You're using a guest profile",
+    lines: [
+      needsNewSignIn
+          ? 'Sign in again to keep syncing your playlists.'
+          : 'Listening, saving and making playlists all work without an '
+                'account. Sign in to have your playlists and likes on all your '
+                'phones.',
+    ],
+    actions: [
+      PillButton(
+        label: 'Sign in',
+        background: context.colors.inverseSurface,
+        foreground: context.colors.onInverseSurface,
+        onPressed: () => showSignInSheet(context),
+      ),
+    ],
+  );
+}
+
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({required this.state, required this.onSignOut});
+
+  final SettingsState state;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) => _Card(
+    title: "You're signed in",
+    lines: [?state.session.email, syncMessage(state.sync)],
+    actions: [
+      PillButton(
+        label: 'Sign out',
+        background: context.colors.inverseSurface,
+        foreground: context.colors.onInverseSurface,
+        onPressed: onSignOut,
+      ),
+      TextButton(
+        onPressed: () => showDeleteAccountSheet(context),
+        child: const Text('Delete account'),
+      ),
+    ],
+  );
+}
+
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.title,
+    required this.lines,
+    required this.actions,
+  });
+
+  final String title;
+  final List<String> lines;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -73,25 +138,21 @@ class _AccountCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          signedIn ? "You're signed in" : "You're using a guest profile",
+          title,
           style: context.text.bodyLarge!.copyWith(fontWeight: FontWeight.w700),
         ),
-        Text(
-          signedIn
-              ? 'You can share your playlists, and they sync to your other '
-                    'devices.'
-              : 'Listening, saving and making playlists all work without an '
-                    'account. Sign in to share playlists and sync them.',
-          style: context.text.bodyMedium!.copyWith(
-            color: context.colors.onSurfaceVariant,
+        for (final line in lines)
+          Text(
+            line,
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
-        ),
         const SizedBox(height: 12),
-        PillButton(
-          label: signedIn ? 'Sign out' : 'Sign in',
-          background: context.colors.inverseSurface,
-          foreground: context.colors.onInverseSurface,
-          onPressed: onToggle,
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: actions,
         ),
       ],
     ),

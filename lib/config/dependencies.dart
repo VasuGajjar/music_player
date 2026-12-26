@@ -8,18 +8,25 @@ import 'package:path_provider/path_provider.dart';
 import '../data/repositories/catalog_repository.dart';
 import '../data/repositories/download_repository.dart';
 import '../data/repositories/file_download_repository.dart';
+import '../data/repositories/firebase_session_repository.dart';
+import '../data/repositories/firebase_sync_repository.dart';
 import '../data/repositories/history_repository.dart';
 import '../data/repositories/in_memory_history_repository.dart';
 import '../data/repositories/in_memory_library_repository.dart';
 import '../data/repositories/in_memory_session_repository.dart';
 import '../data/repositories/in_memory_settings_repository.dart';
+import '../data/repositories/in_memory_sync_repository.dart';
 import '../data/repositories/library_repository.dart';
 import '../data/repositories/playback_repository.dart';
 import '../data/repositories/sample_catalog_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/simulated_download_repository.dart';
+import '../data/repositories/sync_repository.dart';
 import '../data/repositories/youtube_catalog_repository.dart';
+import '../data/services/firebase/firebase_auth_client.dart';
+import '../data/services/firebase/firebase_project.dart';
+import '../data/services/firebase/firestore_library.dart';
 import '../data/services/json_models.dart';
 import '../data/services/json_store.dart';
 import '../data/services/just_audio_engine.dart';
@@ -41,6 +48,7 @@ class Dependencies {
     required this.catalog,
     required this.settings,
     required this.session,
+    required this.sync,
     required this.library,
     required this.history,
     required this.downloads,
@@ -59,6 +67,7 @@ class Dependencies {
       catalog: const SampleCatalogRepository(),
       settings: settings,
       session: InMemorySessionRepository(SampleCatalog.session),
+      sync: const InMemorySyncRepository(),
       library: InMemoryLibraryRepository(SampleCatalog.library),
       history: history,
       downloads: downloads,
@@ -102,18 +111,18 @@ class Dependencies {
     final settings = InMemorySettingsRepository(
       await settingsFile.load() ?? const Settings(),
     );
-    final library = InMemoryLibraryRepository(
-      await libraryFile.load() ?? const Library(),
-    );
+    final keptLibrary = await libraryFile.load();
+    final library = InMemoryLibraryRepository(keptLibrary ?? const Library());
     final history = InMemoryHistoryRepository(
       await historyFile.load() ?? const [],
     );
+    final network = await ConnectivityMonitor.start();
     final downloads = FileDownloadRepository(
       folder: Directory('$folder/songs'),
       reader: reader,
       web: web,
       settings: settings,
-      network: await ConnectivityMonitor.start(),
+      network: network,
       initial: await downloadsFile.load() ?? const [],
     );
     settings.changes.listen(settingsFile.save);
@@ -126,6 +135,16 @@ class Dependencies {
         )
         .distinct(listEquals)
         .listen(downloadsFile.save);
+
+    final (session, sync) = await _accounts(
+      folder: folder,
+      web: web,
+      library: library,
+      hasLostLibrary: keptLibrary == null,
+      keepLibrary: () => libraryFile.save(library.current),
+      settings: settings,
+      network: network,
+    );
 
     // Tells Android this is music: pause for calls, duck for directions.
     final audio = await AudioSession.instance;
@@ -141,10 +160,8 @@ class Dependencies {
     return Dependencies(
       catalog: YouTubeCatalogRepository(InnerTubeClient(web)),
       settings: settings,
-      // There are no accounts yet, so nothing may offer one.
-      session: InMemorySessionRepository(
-        const Session(displayName: 'You', canSignIn: false),
-      ),
+      session: session,
+      sync: sync,
       library: library,
       history: history,
       downloads: downloads,
@@ -152,9 +169,62 @@ class Dependencies {
     );
   }
 
+  /// Signing in and syncing, if the app was built with a Firebase project.
+  static Future<(SessionRepository, SyncRepository)> _accounts({
+    required String folder,
+    required http.Client web,
+    required LibraryRepository library,
+    required bool hasLostLibrary,
+    required Future<void> Function() keepLibrary,
+    required SettingsRepository settings,
+    required NetworkMonitor network,
+  }) async {
+    final project = FirebaseProject.fromEnvironment();
+    if (project == null) {
+      return (
+        // Nothing may offer an account then.
+        InMemorySessionRepository(
+          const Session(displayName: 'You', canSignIn: false),
+        ),
+        const InMemorySyncRepository(),
+      );
+    }
+    // In a folder of its own, which stays out of Android's backups.
+    final accountFile = JsonStore(
+      File('$folder/account/account.json'),
+      toJson: StoredAccount.write,
+      fromJson: StoredAccount.read,
+    );
+    final agreed = AgreedLibraries(Directory('$folder/synced'));
+    if (hasLostLibrary) await agreed.forgetAll();
+    final remote = FirestoreLibrary(project, web);
+    final session = FirebaseSessionRepository(
+      auth: FirebaseAuthClient(project, web),
+      store: accountFile,
+      initial: await accountFile.load(),
+      eraseData: (credentials) async {
+        await remote.erase(credentials);
+        await agreed.forget(credentials.userId);
+      },
+    );
+    return (
+      session,
+      FirebaseSyncRepository(
+        session: session,
+        remote: remote,
+        library: library,
+        keepLibrary: keepLibrary,
+        agreed: agreed,
+        settings: settings,
+        network: network,
+      ),
+    );
+  }
+
   final CatalogRepository catalog;
   final SettingsRepository settings;
   final SessionRepository session;
+  final SyncRepository sync;
   final LibraryRepository library;
   final HistoryRepository history;
   final DownloadRepository downloads;
@@ -164,6 +234,7 @@ class Dependencies {
     playback.dispose();
     downloads.dispose();
     history.dispose();
+    sync.dispose();
     library.dispose();
     session.dispose();
     settings.dispose();

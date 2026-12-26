@@ -8,6 +8,7 @@ enum AppIcons {
   back,
   close,
   drag,
+  edit,
   home,
   library,
   like,

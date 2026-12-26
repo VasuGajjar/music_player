@@ -198,6 +198,109 @@ void main() {
     expect(find.text('Kitchen Sunday'), findsOneWidget);
   });
 
+  group('Edit', () {
+    Future<void> open(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Edit playlist'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is only for your own playlists', (tester) async {
+      await pumpApp(tester, location: _youTube);
+      expect(find.byTooltip('Edit playlist'), findsNothing);
+    });
+
+    testWidgets('renames, however the sheet is closed', (tester) async {
+      final app = await pumpApp(tester, location: _lateDrive);
+      await open(tester);
+      await tester.enterText(find.byType(TextField), 'Night drive');
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Night drive'), findsOneWidget);
+
+      await open(tester);
+      await tester.enterText(find.byType(TextField), 'Dawn drive');
+      await tester.tapAt(const Offset(200, 20));
+      await tester.pumpAndSettle();
+      expect(app.library.current.own.first.name, 'Dawn drive');
+    });
+
+    testWidgets('a cleared name is left as it was', (tester) async {
+      final app = await pumpApp(tester, location: _lateDrive);
+      await open(tester);
+      await tester.enterText(find.byType(TextField), ' ');
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(app.library.current.own.first.name, 'Late drive');
+    });
+
+    testWidgets('takes songs off', (tester) async {
+      final app = await pumpApp(tester, location: _lateDrive);
+      final [first, ...rest] = app.library.current.own.first.tracks;
+      await open(tester);
+      await tester.tap(find.text('Remove').first);
+      await tester.pumpAndSettle();
+
+      expect(app.library.current.own.first.tracks, rest);
+      expect(rest, isNot(contains(first)));
+    });
+
+    testWidgets('asks before deleting, then goes back', (tester) async {
+      final app = await pumpApp(tester, location: _lateDrive);
+      await open(tester);
+      await scrollTo(tester, find.text('Delete playlist'));
+      await tester.tap(find.text('Delete playlist'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Late drive?'), findsOneWidget);
+      expect(app.library.current.own, hasLength(3));
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(app.library.current.own, hasLength(2));
+      expect(find.text('Kitchen Sunday'), findsOneWidget);
+      expect(find.text('Late drive'), findsNothing);
+      expect(find.text('Deleted Late drive'), findsOneWidget);
+      await dismissToast(tester);
+    });
+
+    testWidgets('backing out of deleting keeps the playlist', (tester) async {
+      final app = await pumpApp(tester, location: _lateDrive);
+      await open(tester);
+      await scrollTo(tester, find.text('Delete playlist'));
+      await tester.tap(find.text('Delete playlist'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(app.library.current.own, hasLength(3));
+    });
+
+    testWidgets('fits a small phone with text at 200%', (tester) async {
+      await pumpApp(
+        tester,
+        location: _lateDrive,
+        size: smallPhone,
+        textScale: 2,
+      );
+      await open(tester);
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('a playlist deleted elsewhere says so, and stays put', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, location: _lateDrive);
+    await app.library.deletePlaylist('late-drive');
+    await tester.pumpAndSettle();
+
+    expect(find.text('This playlist was deleted.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kitchen Sunday'), findsOneWidget);
+  });
+
   group('Share', () {
     Future<void> open(WidgetTester tester) async {
       await tester.tap(find.text('Share'));

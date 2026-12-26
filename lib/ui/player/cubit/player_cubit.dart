@@ -64,7 +64,7 @@ class PlayerCubit extends WatchingCubit<PlayerState> {
     return PlayerState(
       playback: current,
       liked: library.current.likedTrackIds.contains(current.track?.id),
-      shareablePlaylistId: session.current.signedIn && ownsSource
+      shareablePlaylistId: session.current.canShare && ownsSource
           ? source
           : null,
     );

@@ -20,9 +20,12 @@ class PageBackButton extends StatelessWidget {
         icon: AppIcons.back,
         label: 'Back',
         iconSize: 24,
-        onPressed: () =>
-            context.canPop() ? context.pop() : context.go(Routes.library),
+        onPressed: () => goBack(GoRouter.of(context)),
       ),
     ),
   );
 }
+
+/// What [PageBackButton] does.
+void goBack(GoRouter router) =>
+    router.canPop() ? router.pop() : router.go(Routes.library);

@@ -14,19 +14,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('signing in is optional and reversible', (tester) async {
-    final app = await pumpApp(tester);
+  testWidgets('signing in is optional', (tester) async {
+    await pumpApp(tester);
     await open(tester);
+
     expect(find.text("You're using a guest profile"), findsOneWidget);
-
-    await tester.tap(find.text('Sign in'));
-    await tester.pumpAndSettle();
-    expect(find.text("You're signed in"), findsOneWidget);
-    expect(app.session.current.signedIn, isTrue);
-
-    await tester.tap(find.text('Sign out'));
-    await tester.pumpAndSettle();
-    expect(app.session.current.signedIn, isFalse);
+    expect(find.text('Sign in'), findsOneWidget);
   });
 
   testWidgets('offers no sign-in where there are no accounts', (tester) async {
