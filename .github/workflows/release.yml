@@ -59,11 +59,18 @@ jobs:
           if [ -z "$FIREBASE_PROJECT_ID" ] || [ -z "$FIREBASE_API_KEY" ]; then
             echo "::warning::Built without accounts: FIREBASE_PROJECT_ID or FIREBASE_API_KEY is not set."
           fi
-          flutter build apk --release --split-per-abi \
-            --build-name="${GITHUB_REF_NAME#v}" \
-            --build-number="$GITHUB_RUN_NUMBER" \
-            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
-            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY"
+          build() {
+            flutter build apk --release "$@" \
+              --build-name="${GITHUB_REF_NAME#v}" \
+              --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+              --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY"
+          }
+          # One for each kind of processor. Flutter adds 1000 to the build number
+          # for armeabi-v7a, 2000 for arm64-v8a and 4000 for x86_64.
+          build --split-per-abi --build-number="$GITHUB_RUN_NUMBER"
+          # One for all of them. Android refuses a lower build number than the one
+          # installed, so it gets that of arm64-v8a: most phones can switch freely.
+          build --build-number="$((2000 + GITHUB_RUN_NUMBER))"
 
       # Without the version in their names, links to the latest APKs stay valid.
       - name: Publish the release
@@ -74,4 +81,5 @@ jobs:
           for abi in arm64-v8a armeabi-v7a x86_64; do
             mv "app-$abi-release.apk" "rejoy-$abi.apk"
           done
+          mv app-release.apk rejoy-universal.apk
           gh release create "$GITHUB_REF_NAME" rejoy-*.apk --verify-tag --generate-notes

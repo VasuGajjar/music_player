@@ -28,4 +28,6 @@ jobs:
 
       # Without the secrets, so signed with a debug key and without accounts.
       - name: Build the APKs
-        run: flutter build apk --release --split-per-abi
+        run: |
+          flutter build apk --release --split-per-abi
+          flutter build apk --release

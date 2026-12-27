@@ -96,7 +96,8 @@ Rejoy needs Android 7.0 or newer.
 1. Download the newest APK from the
    [releases](https://github.com/VasuGajjar/music_player/releases). Most phones
    need `rejoy-arm64-v8a.apk`. Older ones with a 32-bit processor need
-   `rejoy-armeabi-v7a.apk`.
+   `rejoy-armeabi-v7a.apk`. If you aren't sure, `rejoy-universal.apk` runs on all of
+   them, but is almost three times as large.
 2. Open it on your phone. Android asks once whether your browser may install apps.
 
 Rejoy doesn't update itself. To hear about new versions, choose Watch, Custom,
