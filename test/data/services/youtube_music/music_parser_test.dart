@@ -61,6 +61,42 @@ void main() {
     expect(songs, hasLength(4));
   });
 
+  test('reads only official videos from a search for videos', () {
+    final page = musicFixture('search_videos');
+    final videos = parseOfficialVideos(page);
+
+    expect(
+      [for (final v in videos) v.title],
+      [
+        'Chann (From "Udta Teer")',
+        'Dhun (Movie: Saiyaara)',
+        'Phir Aur Kya Chahiye',
+        'Raabta (Kehte Hain Khuda Ne)',
+        'Tumse Bhi Zyada',
+      ],
+    );
+    expect(videos.every((v) => v.isVideo), isTrue);
+    // Uploads and a label's mix are music too, but not official videos.
+    expect(parseTracks(page), hasLength(8));
+  });
+
+  test('reads who made a video, and its length', () {
+    final video = parseOfficialVideos(musicFixture('search_videos')).first;
+
+    expect(video.artist, 'Amitabh Bhattacharya, Arijit Singh & Sachin-Jigar');
+    expect(
+      [for (final a in video.artists) a.name],
+      ['Amitabh Bhattacharya', 'Arijit Singh', 'Sachin-Jigar'],
+    );
+    expect(video.length, const Duration(minutes: 3, seconds: 10));
+    expect(video.artworkUrl, startsWith('https://i.ytimg.com/'));
+  });
+
+  test('finds no official videos among songs', () {
+    expect(parseOfficialVideos(musicFixture('search_songs')), isEmpty);
+    expect(parseOfficialVideos(musicFixture('search_nothing')), isEmpty);
+  });
+
   test('knows which artists made a song', () {
     const daftPunk = Artist(id: 'UCRr1xG_2WIDs18a6cIiCxeA', name: 'Daft Punk');
     final songs = parseTracks(musicFixture('search_songs'));

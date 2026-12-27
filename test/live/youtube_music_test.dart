@@ -34,6 +34,19 @@ void main() {
     }
   });
 
+  test('search finds official videos', () async {
+    // Exists only as a video.
+    final only = await catalogue.searchVideos('iraaday abdul hannan');
+    expect(only.first.title, contains('Iraaday'));
+    expect(only.first.artist, contains('Abdul Hannan'));
+
+    final videos = await catalogue.searchVideos('arijit singh');
+    expect(videos, isNotEmpty);
+    expect(videos.every((t) => t.isVideo), isTrue);
+    expect(videos.every((t) => t.artist.isNotEmpty), isTrue);
+    expect(videos.every((t) => t.length!.inMinutes <= 15), isTrue);
+  });
+
   test('search finds playlists that open', () async {
     for (final query in ['daft punk', 'arijit singh', 'lofi rain']) {
       final shelves = await catalogue.searchPlaylists(query);

@@ -47,8 +47,8 @@ There is no official way to do this, so it takes two unofficial ones.
 
 **What there is to play** comes from the JSON that YouTube Music's own website
 uses. `InnerTubeClient` asks for a page and `music_parser.dart` turns it into
-models. Every item says whether it is a song or a video, which is how videos are
-kept out.
+models. Every item says whether it is a song, an artist's own video or an upload,
+which is how songs stay among themselves and uploads stay out of a search for videos.
 
 **The sound** comes from links that only YouTube can hand out.
 [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) gets them, in

@@ -1,7 +1,7 @@
 part of 'search_cubit.dart';
 
 /// What a search looks for.
-enum SearchKind { songs, artists, playlists }
+enum SearchKind { songs, artists, playlists, videos }
 
 class SearchState extends Equatable {
   const SearchState({
@@ -12,6 +12,7 @@ class SearchState extends Equatable {
     this.results = const [],
     this.artists = const [],
     this.playlists = const [],
+    this.videos = const [],
     this.moods = const [],
   });
 
@@ -26,6 +27,7 @@ class SearchState extends Equatable {
   /// Matches for [query], when [searched] is that kind.
   final List<Artist> artists;
   final List<PlaylistShelf> playlists;
+  final List<Track> videos;
 
   /// Empty until loaded, and when they couldn't be.
   final List<Mood> moods;
@@ -47,6 +49,7 @@ class SearchState extends Equatable {
     List<Track>? results,
     List<Artist>? artists,
     List<PlaylistShelf>? playlists,
+    List<Track>? videos,
     List<Mood>? moods,
   }) => SearchState(
     offline: offline ?? this.offline,
@@ -56,6 +59,7 @@ class SearchState extends Equatable {
     results: results ?? this.results,
     artists: artists ?? this.artists,
     playlists: playlists ?? this.playlists,
+    videos: videos ?? this.videos,
     moods: moods ?? this.moods,
   );
 
@@ -68,6 +72,7 @@ class SearchState extends Equatable {
     results,
     artists,
     playlists,
+    videos,
     moods,
   ];
 }

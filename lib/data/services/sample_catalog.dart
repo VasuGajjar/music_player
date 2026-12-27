@@ -86,6 +86,26 @@ abstract final class SampleCatalog {
     longWayRound,
   ];
 
+  /// Not among [tracks]: only a search for videos finds them.
+  static const videos = [
+    Track(
+      id: 'paper-lanterns-video',
+      title: 'Paper Lanterns (Official Video)',
+      artist: 'Mira Vale',
+      length: Duration(seconds: 238),
+      cover: CoverStyle.lanterns,
+      isVideo: true,
+    ),
+    Track(
+      id: 'tin-roof',
+      title: 'Tin Roof',
+      artist: 'Arun and the Tides',
+      length: Duration(seconds: 176),
+      cover: CoverStyle.radio,
+      isVideo: true,
+    ),
+  ];
+
   static const artists = [
     Artist(
       id: 'mira-vale',

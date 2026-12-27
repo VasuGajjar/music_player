@@ -6,8 +6,8 @@ import '../../domain/models/track.dart';
 
 /// Music the user can discover, as opposed to what they have collected.
 ///
-/// Lists of songs hold only songs. Music videos appear in playlists alone, and
-/// there below the songs.
+/// Lists of songs hold only songs. Music videos appear below the songs in
+/// playlists, and in [searchVideos].
 abstract interface class CatalogRepository {
   Future<List<Mood>> moods();
 
@@ -25,6 +25,9 @@ abstract interface class CatalogRepository {
 
   Future<List<Track>> popular();
   Future<List<Track>> search(String query);
+
+  /// Official music videos that match [query]. Some songs exist only as one.
+  Future<List<Track>> searchVideos(String query);
 
   /// Playlists that match [query], by who made them and without their songs.
   /// See [playlist].

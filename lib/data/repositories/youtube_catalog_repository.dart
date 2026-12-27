@@ -23,6 +23,10 @@ class YouTubeCatalogRepository implements CatalogRepository {
   /// Fewer songs than this don't make a "popular" list.
   static const _minPopular = 5;
 
+  /// What is longer is no music video, whatever it is labelled: hour-long loops
+  /// are "official" at times.
+  static const _maxVideoLength = Duration(minutes: 15);
+
   static final _betweenArtists = RegExp(', | & ');
 
   /// Parts of a playlist to ask for, a hundred songs each.
@@ -125,6 +129,19 @@ class YouTubeCatalogRepository implements CatalogRepository {
   @override
   Future<List<Track>> search(String query) async =>
       _songsOnly(await _music.searchSongs(query, parseTracks));
+
+  @override
+  Future<List<Track>> searchVideos(String query) async {
+    final videos = await _music.searchVideos(query, parseOfficialVideos);
+    final listed = <(String, String)>{};
+    return [
+      for (final video in videos)
+        // Live streams have no length.
+        if (video.length case final length? when length <= _maxVideoLength)
+          // Artists upload some more than once.
+          if (listed.add((video.title, video.artist))) video,
+    ];
+  }
 
   @override
   Future<List<PlaylistShelf>> searchPlaylists(String query) async {

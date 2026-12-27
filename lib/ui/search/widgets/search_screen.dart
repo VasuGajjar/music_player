@@ -76,6 +76,7 @@ class _SearchViewState extends State<_SearchView> {
                 SearchKind.songs: 'Songs',
                 SearchKind.artists: 'Artists',
                 SearchKind.playlists: 'Playlists',
+                SearchKind.videos: 'Videos',
               },
               picked: state.kind,
               onPicked: cubit.pick,
@@ -102,6 +103,12 @@ class _SearchViewState extends State<_SearchView> {
             ),
             SearchKind.artists => _Artists(artists: state.artists),
             SearchKind.playlists => _Playlists(shelves: state.playlists),
+            SearchKind.videos => SongList(
+              tracks: state.videos,
+              emptyText:
+                  "No official videos match. Try the song's name with the "
+                  "artist's.",
+            ),
           },
         },
       ],

@@ -91,6 +91,9 @@ class SearchCubit extends WatchingCubit<SearchState> {
         case SearchKind.playlists:
           final playlists = await _catalog.searchPlaylists(state.query);
           found = state.copyWith(playlists: playlists);
+        case SearchKind.videos:
+          final videos = await _catalog.searchVideos(state.query);
+          found = state.copyWith(videos: videos);
       }
       if (isClosed || request != _latest) return;
       emit(found.copyWith(status: LoadStatus.ready));

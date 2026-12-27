@@ -295,6 +295,104 @@ void main() {
     });
   });
 
+  group('Videos', () {
+    testWidgets('lists official videos, which a search for songs leaves out', (
+      tester,
+    ) async {
+      await pumpApp(tester, location: '/search');
+      expect(find.text('Videos'), findsNothing);
+      await _type(tester, 'lanterns');
+      expect(find.text('Paper Lanterns'), findsOneWidget);
+      expect(find.text('Paper Lanterns (Official Video)'), findsNothing);
+
+      await tester.tap(find.text('Videos'));
+      await tester.pumpAndSettle();
+      expect(find.text('Paper Lanterns (Official Video)'), findsOneWidget);
+      expect(find.text('Paper Lanterns'), findsNothing);
+
+      await tester.tap(find.text('Songs'));
+      await tester.pumpAndSettle();
+      expect(find.text('Paper Lanterns'), findsOneWidget);
+    });
+
+    testWidgets('stays picked while you type on', (tester) async {
+      await pumpApp(tester, location: '/search');
+      await _type(tester, 'lanterns');
+      await tester.tap(find.text('Videos'));
+      await _type(tester, 'roof');
+
+      expect(find.text('Tin Roof'), findsOneWidget);
+    });
+
+    testWidgets('plays the one you tap', (tester) async {
+      final app = await pumpApp(tester, location: '/search');
+      await _type(tester, 'roof');
+      await tester.tap(find.text('Videos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tin Roof'));
+      await tester.pump();
+
+      expect(app.playback.current.track?.id, 'tin-roof');
+      expect(app.playback.current.track?.isVideo, isTrue);
+    });
+
+    testWidgets('no match says what to try', (tester) async {
+      await pumpApp(tester, location: '/search');
+      await _type(tester, 'zzz');
+      await tester.tap(find.text('Videos'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          "No official videos match. Try the song's name with the artist's.",
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a late answer about songs is ignored', (tester) async {
+      final catalog = _SlowCatalog();
+      await pumpApp(tester, location: '/search', catalog: catalog);
+      await tester.enterText(find.byType(TextField), 'roof');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Videos'));
+      await tester.pumpAndSettle();
+      catalog.pending['roof']!.complete([SampleCatalog.slowFerry]);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tin Roof'), findsOneWidget);
+      expect(find.text('Slow Ferry'), findsNothing);
+    });
+
+    testWidgets('going offline falls back to saved songs', (tester) async {
+      final app = await pumpApp(tester, location: '/search');
+      await _type(tester, 'long');
+      await tester.tap(find.text('Videos'));
+      await tester.pumpAndSettle();
+      await app.settings.setOffline(true);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Videos'), findsNothing);
+      expect(find.text('Long Way Round'), findsOneWidget);
+    });
+
+    testWidgets('fits a small phone with text at 200%', (tester) async {
+      await pumpApp(
+        tester,
+        location: '/search',
+        size: smallPhone,
+        textScale: 2,
+      );
+      await _type(tester, 'lanterns');
+      await tester.ensureVisible(find.text('Videos'));
+      await tester.tap(find.text('Videos'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Paper Lanterns (Official Video)'), findsOneWidget);
+    });
+  });
+
   testWidgets('offline, lists and searches saved songs only', (tester) async {
     await pumpApp(tester, location: '/search', offline: true);
     expect(find.text('Ready to play'), findsOneWidget);
