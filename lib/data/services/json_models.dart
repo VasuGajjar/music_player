@@ -82,18 +82,36 @@ Settings settingsFromJson(Object? json) {
   );
 }
 
-/// Only how it plays, not what: every start begins with an empty player.
+/// Everything in [PlaybackState.kept].
 Object? playerToJson(PlaybackState player) => {
+  'track': switch (player.track) {
+    null => null,
+    final track => trackToJson(track),
+  },
+  'seconds': player.position.inSeconds,
+  'queue': tracksToJson(player.queue),
+  'playlist': player.sourcePlaylistId,
   'shuffle': player.shuffle,
+  // The same songs as in the queue, so their ids will do.
+  if (player.shuffle) 'order': [for (final track in player.inOrder) track.id],
   'loop': player.loop.name,
 };
 
 PlaybackState playerFromJson(Object? json) {
   final map = json! as Map<String, Object?>;
   const defaults = PlaybackState();
+  final track = map['track'];
+  final queue = tracksFromJson(map['queue'] ?? const <Object?>[]);
+  final byId = {for (final track in queue) track.id: track};
+  final order = map['order'] as List<Object?>?;
   return PlaybackState(
+    track: track == null ? null : trackFromJson(track),
+    position: Duration(seconds: map['seconds'] as int? ?? 0),
+    queue: queue,
+    sourcePlaylistId: map['playlist'] as String?,
     shuffle: map['shuffle'] as bool? ?? defaults.shuffle,
     loop: LoopMode.values.asNameMap()[map['loop']] ?? defaults.loop,
+    inOrder: order == null ? null : [for (final id in order) ?byId[id]],
   );
 }
 

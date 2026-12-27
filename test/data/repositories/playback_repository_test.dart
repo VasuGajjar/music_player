@@ -280,6 +280,21 @@ void main() {
       expect(player.current.queue, [a, b]);
     });
 
+    clockTest(
+      'when turned off after a restart, still finds the original order',
+      (tester) async {
+        player.setShuffle(false);
+        expect(player.current.queue, [a, b, c]);
+        expect(now(), 'c');
+      },
+      initial: PlaybackState(
+        track: c,
+        queue: [c, a, b],
+        shuffle: true,
+        inOrder: [a, b, c],
+      ),
+    );
+
     clockTest('does not bring back songs that were removed', (tester) async {
       await player.play(a, queue: [a, b, c, d]);
       player.setShuffle(true);
@@ -561,6 +576,22 @@ void main() {
         expect(player.current.playing, isTrue);
       },
       saved: [Download(track: a, percent: 100)],
+    );
+
+    clockTest(
+      'knows whether the current song can play',
+      (tester) async {
+        expect(player.canPlay, isFalse);
+        await player.play(a, queue: [a, b]);
+        expect(player.canPlay, isTrue);
+
+        await settings.setOffline(true);
+        expect(player.canPlay, isFalse);
+        await player.next();
+        expect(now(), 'b');
+        expect(player.canPlay, isTrue);
+      },
+      saved: [Download(track: b, percent: 100)],
     );
 
     clockTest('next does nothing when no queued song is saved', (tester) async {

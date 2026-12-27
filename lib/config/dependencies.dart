@@ -162,11 +162,7 @@ class Dependencies {
       history,
       initial: await playerFile.load() ?? const PlaybackState(),
     );
-    playback.changes
-        // The rest of it changes every second, and isn't kept.
-        .map((now) => PlaybackState(shuffle: now.shuffle, loop: now.loop))
-        .distinct()
-        .listen(playerFile.save);
+    playback.changes.map((now) => now.kept).distinct().listen(playerFile.save);
     await MediaSession.start(playback);
 
     return Dependencies(

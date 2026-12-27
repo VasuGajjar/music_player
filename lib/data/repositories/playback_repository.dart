@@ -20,7 +20,6 @@ class PlaybackRepository {
     PlaybackState initial = const PlaybackState(),
     Random? random,
   }) : _state = Observed(initial),
-       _inOrder = initial.queue,
        _random = random ?? Random() {
     _subscriptions = [
       _engine.position.listen(_onPosition),
@@ -48,9 +47,6 @@ class PlaybackRepository {
   final _failures = StreamController<PlaybackFailure>.broadcast();
   late final List<StreamSubscription<void>> _subscriptions;
 
-  /// The queue without the shuffling. Only up to date while that is on.
-  List<Track> _inOrder;
-
   /// Numbers each load, so a slow song can't replace one picked after it.
   int _latestLoad = 0;
 
@@ -64,6 +60,13 @@ class PlaybackRepository {
   /// Songs that wouldn't play. They are skipped, up to a few in a row.
   Stream<PlaybackFailure> get failures => _failures.stream;
 
+  /// Whether there is a song that [toggle] could play. While the app is offline,
+  /// it has to be saved on this phone.
+  bool get canPlay => switch (current.track) {
+    null => false,
+    final track => _isAvailable(track),
+  };
+
   /// Plays [track] from the start. Passing a [queue] replaces the current one
   /// and its source playlist. With shuffle on, the rest of it is mixed.
   ///
@@ -76,7 +79,6 @@ class PlaybackRepository {
   }) async {
     if (!_isAvailable(track)) return false;
     final keepQueue = queue == null;
-    if (!keepQueue) _inOrder = queue;
     _state.value = PlaybackState(
       track: track,
       playing: true,
@@ -88,6 +90,7 @@ class PlaybackRepository {
       sourcePlaylistId: keepQueue ? current.sourcePlaylistId : sourcePlaylistId,
       shuffle: current.shuffle,
       loop: current.loop,
+      inOrder: queue ?? current.inOrder,
     );
     _failuresInARow = 0;
     await _load(track);
@@ -113,8 +116,11 @@ class PlaybackRepository {
   /// Returns false, changing nothing, if the queue already has it.
   bool addToQueue(Track track) {
     if (current.track == null) {
-      _inOrder = [track];
-      _state.value = current.copyWith(track: track, queue: [track]);
+      _state.value = current.copyWith(
+        track: track,
+        queue: [track],
+        inOrder: [track],
+      );
       return true;
     }
     final isQueued = [
@@ -122,8 +128,12 @@ class PlaybackRepository {
       ...current.queue,
     ].any((t) => t.id == track.id);
     if (isQueued) return false;
-    _inOrder = [..._inOrder, track];
-    _requeue([...current.queue, track]);
+    _rearrange(
+      current.copyWith(
+        queue: [...current.queue, track],
+        inOrder: [...current.inOrder, track],
+      ),
+    );
     return true;
   }
 
@@ -134,19 +144,24 @@ class PlaybackRepository {
       for (final t in queue)
         if (t.id != track.id) t,
     ];
-    _inOrder = without(_inOrder);
-    _requeue(without(current.queue));
+    _rearrange(
+      current.copyWith(
+        queue: without(current.queue),
+        inOrder: without(current.inOrder),
+      ),
+    );
   }
 
   /// Mixes the queue behind the current song, or puts it back in its own order.
   /// Later queues follow suit.
   void setShuffle(bool shuffle) {
     if (shuffle == current.shuffle) return;
-    if (shuffle) _inOrder = current.queue;
+    final inOrder = shuffle ? current.queue : current.inOrder;
     _rearrange(
       current.copyWith(
         shuffle: shuffle,
-        queue: shuffle ? _shuffled(_inOrder, first: current.track) : _inOrder,
+        queue: shuffle ? _shuffled(inOrder, first: current.track) : inOrder,
+        inOrder: inOrder,
       ),
     );
   }

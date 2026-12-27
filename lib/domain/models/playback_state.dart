@@ -15,8 +15,12 @@ class PlaybackState extends Equatable {
     this.sourcePlaylistId,
     this.shuffle = false,
     this.loop = LoopMode.queue,
+    this._inOrder,
     this._loadedLength,
   });
+
+  /// How precisely [kept] knows the place in a song that plays.
+  static const _keptStep = Duration(seconds: 30);
 
   /// The song in the player, or null before anything has been played.
   final Track? track;
@@ -36,7 +40,11 @@ class PlaybackState extends Equatable {
   final bool shuffle;
   final LoopMode loop;
 
+  final List<Track>? _inOrder;
   final Duration? _loadedLength;
+
+  /// The queue without the shuffling. Only up to date while [shuffle] is on.
+  List<Track> get inOrder => _inOrder ?? queue;
 
   /// How long the song is. Null while neither the catalogue nor the player
   /// knows.
@@ -53,6 +61,21 @@ class PlaybackState extends Equatable {
     ];
   }
 
+  /// What the next start of the app begins with: the same, but paused. While it
+  /// plays, the place in the song is a little behind, so that this doesn't change
+  /// every second.
+  PlaybackState get kept => PlaybackState(
+    track: track,
+    position: playing
+        ? _keptStep * (position.inSeconds ~/ _keptStep.inSeconds)
+        : position,
+    queue: queue,
+    sourcePlaylistId: sourcePlaylistId,
+    shuffle: shuffle,
+    loop: loop,
+    inOrder: shuffle ? inOrder : null,
+  );
+
   /// A change of [track] forgets the last one's length.
   PlaybackState copyWith({
     Track? track,
@@ -63,6 +86,7 @@ class PlaybackState extends Equatable {
     List<Track>? queue,
     bool? shuffle,
     LoopMode? loop,
+    List<Track>? inOrder,
   }) => PlaybackState(
     track: track ?? this.track,
     playing: playing ?? this.playing,
@@ -72,6 +96,7 @@ class PlaybackState extends Equatable {
     sourcePlaylistId: sourcePlaylistId,
     shuffle: shuffle ?? this.shuffle,
     loop: loop ?? this.loop,
+    inOrder: inOrder ?? _inOrder,
     loadedLength: length ?? (track == null ? _loadedLength : null),
   );
 
@@ -85,6 +110,7 @@ class PlaybackState extends Equatable {
     sourcePlaylistId,
     shuffle,
     loop,
+    inOrder,
     _loadedLength,
   ];
 }
