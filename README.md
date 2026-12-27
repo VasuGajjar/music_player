@@ -38,6 +38,8 @@ built in. It plays from YouTube Music, and it is free software.
 
 - A player that takes on the colours of each cover
 - Plays in the background, with controls on the lock screen and on your headphones
+- A widget for the home screen, in the colours of the cover. It goes on with the last
+  song even after you closed the app
 - A queue you can drag into order. Swipe a song right to add it, and left in Up next
   to take it out
 - Shuffle, and looping for the queue or a single song
@@ -81,7 +83,7 @@ makers nothing about you or what you play.
 
 | What | Where it goes |
 |---|---|
-| Playlists, likes, history, settings and saved songs | They stay on your phone. Android's own backup may keep a copy, if you have it switched on. |
+| Playlists, likes, history, the queue, settings and saved songs | They stay on your phone. Android's own backup may keep a copy, if you have it switched on. |
 | What you search for, open and play | To YouTube, which the music comes from. Rejoy asks as a visitor who isn't signed in. Like any website, YouTube sees your IP address. |
 | Your email address, password, playlists and likes | To Firebase, Google's service for accounts, and only if you make one. Your history is never sent. Deleting the account, in the settings, erases them. |
 
