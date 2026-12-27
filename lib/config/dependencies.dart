@@ -40,6 +40,7 @@ import '../domain/models/library.dart';
 import '../domain/models/playback_state.dart';
 import '../domain/models/session.dart';
 import '../domain/models/settings.dart';
+import '../launcher_widget/launcher_widget.dart';
 import '../media_session/media_session.dart';
 
 /// Everything the UI is built on. This is the only file that decides which
@@ -54,6 +55,7 @@ class Dependencies {
     required this.history,
     required this.downloads,
     required this.playback,
+    this.playerRequests = const Stream.empty(),
   });
 
   /// Made-up music, simulated playback and downloads, nothing kept on restart.
@@ -164,6 +166,8 @@ class Dependencies {
     );
     playback.changes.map((now) => now.kept).distinct().listen(playerFile.save);
     await MediaSession.start(playback);
+    final widget = LauncherWidget(playback, settings, downloads);
+    await widget.start();
 
     return Dependencies(
       catalog: YouTubeCatalogRepository(InnerTubeClient(web)),
@@ -174,6 +178,7 @@ class Dependencies {
       history: history,
       downloads: downloads,
       playback: playback,
+      playerRequests: widget.openings,
     );
   }
 
@@ -237,6 +242,9 @@ class Dependencies {
   final HistoryRepository history;
   final DownloadRepository downloads;
   final PlaybackRepository playback;
+
+  /// Asks for the player from outside of the app. For one listener.
+  final Stream<void> playerRequests;
 
   void dispose() {
     playback.dispose();
