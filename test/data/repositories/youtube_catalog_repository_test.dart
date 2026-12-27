@@ -69,6 +69,47 @@ void main() {
     expect(songs.any((t) => t.isVideo), isFalse);
   });
 
+  test('searches official videos, without hour-long loops', () async {
+    final catalogue = catalogueOf({
+      'arijit singh': musicFixtureText('search_videos'),
+    });
+    final videos = await catalogue.searchVideos('arijit singh');
+
+    expect(
+      [for (final v in videos) v.title],
+      [
+        'Chann (From "Udta Teer")',
+        'Dhun (Movie: Saiyaara)',
+        'Raabta (Kehte Hain Khuda Ne)',
+        'Tumse Bhi Zyada',
+      ],
+    );
+    expect(requests.single['params'], 'EgWKAQIQAWoMEA4QChADEAQQCRAF');
+  });
+
+  test('leaves out videos without a length, such as live streams', () async {
+    final catalogue = catalogueOf({
+      'dhun': musicFixtureText('search_videos').replaceAll('"3:33"', '"LIVE"'),
+    });
+    final videos = await catalogue.searchVideos('dhun');
+
+    expect(videos, hasLength(3));
+    expect(videos.any((v) => v.title.startsWith('Dhun')), isFalse);
+  });
+
+  test('lists the same video by the same artist once', () async {
+    final page = musicFixtureText('search_videos');
+    // Uploaded a second time, each gets another id.
+    final again = page.replaceAll('"videoId": "', '"videoId": "again-');
+    final catalogue = catalogueOf({
+      'arijit singh': '{"first": $page, "second": $again}',
+    });
+    final videos = await catalogue.searchVideos('arijit singh');
+
+    expect(videos, hasLength(4));
+    expect(videos.any((v) => v.id.startsWith('again-')), isFalse);
+  });
+
   test('searches playlists, apart by who made them', () async {
     final catalogue = catalogueOf({
       _byYouTubeMusic: musicFixtureText('search_playlists'),

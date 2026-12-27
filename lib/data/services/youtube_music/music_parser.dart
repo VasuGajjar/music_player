@@ -97,6 +97,14 @@ List<Track> parseTracks(
   return tracks.values.toList();
 }
 
+/// The official music videos found by a search for videos. Most of what that
+/// finds is uploaded by somebody else: lyrics, slowed versions, long mixes.
+List<Track> parseOfficialVideos(Json page) => [
+  for (final row in _all(page, 'musicResponsiveListItemRenderer'))
+    if (_first(row, 'musicVideoType') == _officialVideo)
+      ?_listed(row, '', const [], null),
+];
+
 /// The playlists found by a search for them.
 List<Playlist> parsePlaylists(Json page) => [
   for (final row in _all(page, 'musicResponsiveListItemRenderer'))
@@ -183,6 +191,9 @@ String? parseAudioPlaylistId(Json albumPage) => _values(
 
 const _separator = ' • ';
 
+/// An artist's own music video.
+const _officialVideo = 'MUSIC_VIDEO_TYPE_OMV';
+
 /// Ids become file names and parts of addresses.
 final _safeId = RegExp(r'^[\w-]+$');
 final _clockTime = RegExp(r'^\d+(:\d\d)+$');
@@ -261,7 +272,7 @@ Track? _track({
     case 'MUSIC_VIDEO_TYPE_ATV':
       isVideo = false;
     // An artist's music video, somebody's upload, or a label's.
-    case 'MUSIC_VIDEO_TYPE_OMV' ||
+    case _officialVideo ||
         'MUSIC_VIDEO_TYPE_UGC' ||
         'MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC':
       isVideo = true;

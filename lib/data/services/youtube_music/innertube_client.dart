@@ -21,6 +21,9 @@ class InnerTubeClient {
   /// Asks for songs only.
   static const _songsFilter = 'EgWKAQIIAWoMEA4QChADEAQQCRAF';
 
+  /// Asks for videos only, whoever uploaded them.
+  static const _videosFilter = 'EgWKAQIQAWoMEA4QChADEAQQCRAF';
+
   /// Asks for artists only.
   static const _artistsFilter = 'EgWKAQIgAWoMEA4QChADEAQQCRAF';
 
@@ -45,6 +48,9 @@ class InnerTubeClient {
 
   Future<T> searchSongs<T>(String query, T Function(Json) parse) =>
       _post('search', {'query': query, 'params': _songsFilter}, parse);
+
+  Future<T> searchVideos<T>(String query, T Function(Json) parse) =>
+      _post('search', {'query': query, 'params': _videosFilter}, parse);
 
   Future<T> searchArtists<T>(String query, T Function(Json) parse) =>
       _post('search', {'query': query, 'params': _artistsFilter}, parse);

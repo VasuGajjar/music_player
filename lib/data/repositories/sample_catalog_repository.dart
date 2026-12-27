@@ -45,6 +45,12 @@ class SampleCatalogRepository implements CatalogRepository {
   ];
 
   @override
+  Future<List<Track>> searchVideos(String query) async => [
+    for (final video in SampleCatalog.videos)
+      if (video.matches(query)) video,
+  ];
+
+  @override
   Future<List<PlaylistShelf>> searchPlaylists(String query) async {
     final matches = [
       for (final playlist in SampleCatalog.curatedPlaylists)

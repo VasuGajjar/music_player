@@ -25,6 +25,12 @@ void main() {
     expect(await catalog.search('zzz'), isEmpty);
   });
 
+  test('only a search for videos finds them', () async {
+    expect(await catalog.search('tin roof'), isEmpty);
+    expect(_titles(await catalog.searchVideos(' TIN roof')), ['Tin Roof']);
+    expect(await catalog.searchVideos('zzz'), isEmpty);
+  });
+
   test('home lists follow the design', () async {
     final releases = await catalog.newReleases();
     expect(
