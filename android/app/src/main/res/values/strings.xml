@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android shows by itself. Everything else is in Dart. -->
+<resources>
+    <string name="launcher_widget_name">Player</string>
+    <string name="launcher_widget_description">Play, pause and skip, in the colours of the cover</string>
+    <string name="launcher_widget_empty_title" translatable="false">Rejoy</string>
+    <string name="launcher_widget_empty">Pick something to play</string>
+    <string name="launcher_widget_starting">Starting the music</string>
+    <string name="open_player">Open player</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next song</string>
+    <string name="previous">Previous song</string>
+</resources>

@@ -2,4 +2,8 @@
 <resources>
     <!-- Matches AppColors.background, so opening the app never flashes white. -->
     <color name="launch_background">#121110</color>
+
+    <!-- The widget before anything has played: the first drawn cover's colours. -->
+    <color name="launcher_widget_background">#F2B441</color>
+    <color name="launcher_widget_ink">#1A1208</color>
 </resources>

@@ -78,7 +78,7 @@ The channel is `com.vasugajjar.music_player/launcher_widget`:
 | Call | From | Meaning |
 |---|---|---|
 | `ready` | Dart | Dart listens. Kotlin answers with `attach`. |
-| `attach` | Kotlin | Kotlin listens. Dart answers with `show`. Taps may follow. |
+| `attach` `{cover, background, ink}` | Kotlin | Kotlin listens, and still shows this from last time, or null. Dart answers with `show`. Taps may follow. |
 | `show` `{title, artist, background, ink, cover, playing, waiting, canPlay}` | Dart | Draw this. `cover` is an address, or null. |
 | `cover` `address` | Dart | Fetch it. Gives its pixels, at most 112 × 112, or null. |
 | `tap` `play` / `pause` / `next` / `previous` / `open` | Kotlin | Done once it answers. |
@@ -106,18 +106,19 @@ Each request puts the player on top, unless it is there or nothing has been play
 ### 4. The widget itself
 
 Files, under `android/app/src/main/`: `kotlin/…/AppEngine.kt`, `kotlin/…/MainActivity.kt`,
-`kotlin/…/widget/{LauncherWidget,LauncherWidgetProvider,LauncherWidgetService,LauncherWidgetViews,Covers}.kt`,
+`kotlin/…/widget/{LauncherWidget,LauncherWidgetProvider,LauncherWidgetService,LauncherWidgetViews,Covers,Song}.kt`,
 `res/layout/launcher_widget_{small,large}.xml`, `res/xml/launcher_widget.xml`, drawables,
 strings, dimensions, `AndroidManifest.xml`; and `lib/main.dart`.
 
-- `AppEngine.get(context)` starts or finds `audio_service`'s engine and registers
+- `AppEngine.start(context)` starts or finds `audio_service`'s engine and registers
   `YouTubeStreams` and `LauncherWidget` on it, once per engine.
-- `LauncherWidget.tap(context, name, onDone)` keeps taps until Dart has attached.
+- `LauncherWidget.tap(button, onDone)` keeps taps until Dart has attached.
 - `LauncherWidgetService` (type `mediaPlayback`) goes to the foreground, passes the tap
   on, and stops when it is done or after 30 seconds.
 - Buttons start that service while paused, and send a broadcast while playing. Play
   opens the app when `canPlay` is false.
-- Large from 130 dp high. The waiting button shows a spinner.
+- Large from 130 dp high. The waiting button shows a spinner, or fades before Android
+  12, where a widget can't colour one.
 - The manifest locks the activity to portrait, so `main()` needn't wait for it.
 
 No test harness exists for the Kotlin side, so check it with a throwaway one: what each

@@ -43,6 +43,9 @@ class _FakeLauncher {
   final shown = <Map<Object?, Object?>>[];
   final covers = <String, Future<Int32List?>>{};
 
+  /// What it still shows from the last time the app ran.
+  Map<String, Object?>? kept;
+
   Map<Object?, Object?> get now => shown.last;
 
   Future<Object?> _onCall(MethodCall call) async {
@@ -57,7 +60,7 @@ class _FakeLauncher {
     return null;
   }
 
-  Future<void> attach() => _send('attach');
+  Future<void> attach() => _send('attach', kept);
 
   /// Done once Dart says it is.
   Future<void> tap(String button) => _send('tap', button);
@@ -186,6 +189,22 @@ void main() {
     expect(launcher.now, containsPair('cover', _songCover));
 
     cover.complete(picture(0xFF2B66D9));
+    await pumpEventQueue();
+    expect(launcher.now, containsPair('cover', _nextCover));
+  });
+
+  test('starts with the cover from last time, without asking for it', () async {
+    launcher.kept = {'cover': _songCover, 'background': 0xFF112233, 'ink': 7};
+    await start(
+      initial: const PlaybackState(track: _song, queue: [_song, _next]),
+    );
+    expect(launcher.shown, hasLength(1));
+    expect(launcher.now, containsPair('cover', _songCover));
+    expect(launcher.now, containsPair('background', 0xFF112233));
+    expect(launcher.now, containsPair('ink', 7));
+
+    launcher.covers[_nextCover] = Future.value(picture(0xFF2B66D9));
+    await playback.next();
     await pumpEventQueue();
     expect(launcher.now, containsPair('cover', _nextCover));
   });

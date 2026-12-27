@@ -41,7 +41,7 @@ class LauncherWidget {
 
   /// The song [_look] is for, or will be once its cover is there.
   Track? _dressed;
-  ({String? cover, CoverPalette colours})? _look;
+  _Look? _look;
 
   /// Taps on the song, which ask for the player. Keeps those from before anyone
   /// listens, as a tap may be what started the app.
@@ -75,9 +75,17 @@ class LauncherWidget {
 
   Future<void> _onCall(MethodCall call) async {
     switch ((call.method, call.arguments)) {
-      case ('attach', _):
+      case ('attach', final kept):
         _attached = true;
         _shown = null;
+        // What it still shows from the last time the app ran.
+        if (kept case {
+          'cover': final String cover,
+          'background': final int background,
+          'ink': final int ink,
+        }) {
+          _look ??= (cover: cover, background: background, ink: ink);
+        }
         await _show();
       case ('tap', 'open'):
         _openings.add(null);
@@ -97,13 +105,13 @@ class LauncherWidget {
     final track = state.track;
     if (!_attached || track == null) return;
     _dress(track);
-    final (:cover, :colours) = _look!;
+    final (:cover, :background, :ink) = _look!;
     final next = {
       'title': track.title,
       'artist': track.artist,
       'cover': cover,
-      'background': colours.background.toARGB32(),
-      'ink': colours.ink.toARGB32(),
+      'background': background,
+      'ink': ink,
       'playing': state.playing,
       'waiting': state.playing && state.buffering,
       'canPlay': _playback.canPlay,
@@ -121,10 +129,12 @@ class LauncherWidget {
       return;
     }
     _dressed = track;
-    final drawn = (cover: null, colours: CoverPalette.of(track.cover));
+    final drawn = _lookOf(null, CoverPalette.of(track.cover));
     if (track.artworkUrl case final url?) {
+      final address = artworkUrlFor(url, pixels: _coverPixels);
+      if (_look?.cover == address) return;
       _look ??= drawn;
-      unawaited(_loadCover(track, artworkUrlFor(url, pixels: _coverPixels)));
+      unawaited(_loadCover(track, address));
     } else {
       _look = drawn;
     }
@@ -134,13 +144,23 @@ class LauncherWidget {
   /// while the app has no screen.
   Future<void> _loadCover(Track track, String address) async {
     final pixels = await channel.invokeMethod<Int32List>('cover', address);
-    final colours = pixels == null
-        ? null
-        : await CoverPalette.fromPixels(Uint32List.sublistView(pixels));
+    final look = pixels == null
+        ? _lookOf(null, CoverPalette.of(track.cover))
+        : _lookOf(
+            address,
+            await CoverPalette.fromPixels(Uint32List.sublistView(pixels)),
+          );
     if (!identical(track, _dressed)) return;
-    _look = colours == null
-        ? (cover: null, colours: CoverPalette.of(track.cover))
-        : (cover: address, colours: colours);
+    _look = look;
     await _show();
   }
+
+  static _Look _lookOf(String? cover, CoverPalette colours) => (
+    cover: cover,
+    background: colours.background.toARGB32(),
+    ink: colours.ink.toARGB32(),
+  );
 }
+
+/// The address of a cover, or null for none, and the colours that go with it.
+typedef _Look = ({String? cover, int background, int ink});
