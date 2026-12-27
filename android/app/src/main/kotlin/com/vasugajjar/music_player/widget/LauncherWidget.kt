@@ -113,17 +113,25 @@ object LauncherWidget {
         // Only a cover that is really there, or Dart wouldn't ask for it.
         val kept = song?.takeIf { cover != null }
             ?.let { mapOf("cover" to it.cover, "background" to it.background, "ink" to it.ink) }
-        current.invokeMethod("attach", kept, whenDone {
-            if (current !== channel) return@whenDone
-            attached = true
-            val taps = early.toList()
-            early.clear()
-            taps.forEach(::send)
+        current.invokeMethod("attach", kept, object : Answer() {
+            // Anything else means that nobody listens yet.
+            override fun success(result: Any?) {
+                if (current !== channel) return
+                attached = true
+                val taps = early.toList()
+                early.clear()
+                taps.forEach(::send)
+            }
         })
     }
 
     private fun send(tap: Tap) {
-        channel?.invokeMethod("tap", tap.button, whenDone(tap.onDone)) ?: tap.onDone()
+        val current = channel ?: return tap.onDone()
+        current.invokeMethod("tap", tap.button, object : Answer() {
+            override fun success(result: Any?) = tap.onDone()
+            override fun error(code: String, message: String?, details: Any?) = tap.onDone()
+            override fun notImplemented() = tap.onDone()
+        })
     }
 
     private fun show(context: Context, call: MethodCall) {
@@ -158,9 +166,10 @@ object LauncherWidget {
         cover = if (song?.cover == null) null else store.loadCover()?.let(Cover::of)
     }
 
-    private fun whenDone(action: () -> Unit) = object : MethodChannel.Result {
-        override fun success(result: Any?) = action()
-        override fun error(code: String, message: String?, details: Any?) = action()
-        override fun notImplemented() = action()
+    /** From Dart. Does nothing unless told otherwise. */
+    private abstract class Answer : MethodChannel.Result {
+        override fun success(result: Any?) = Unit
+        override fun error(code: String, message: String?, details: Any?) = Unit
+        override fun notImplemented() = Unit
     }
 }
