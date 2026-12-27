@@ -6,7 +6,7 @@ import '../../domain/models/track.dart';
 import '../core/toast/toast_cubit.dart';
 import 'cubit/player_cubit.dart';
 
-const _notSaved = "That song isn't saved on this phone.";
+const songNotSavedMessage = "That song isn't saved on this phone.";
 
 String playbackFailureMessage(PlaybackFailure failure) => failure.gaveUp
     ? "Couldn't play ${failure.track.title}. Try again in a moment."
@@ -25,7 +25,7 @@ extension PlayerActions on BuildContext {
       queue: queue,
       sourcePlaylistId: sourcePlaylistId,
     );
-    if (!played) toast.show(_notSaved);
+    if (!played) toast.show(songNotSavedMessage);
   }
 
   Future<void> playSongs(List<Track> tracks, {String? sourcePlaylistId}) async {
@@ -44,6 +44,6 @@ extension PlayerActions on BuildContext {
 
   Future<void> togglePlayback() async {
     final toast = read<ToastCubit>();
-    if (!await read<PlayerCubit>().toggle()) toast.show(_notSaved);
+    if (!await read<PlayerCubit>().toggle()) toast.show(songNotSavedMessage);
   }
 }

@@ -51,6 +51,7 @@ Future<Dependencies> pumpApp(
   PlaybackState playback = SampleCatalog.playback,
   AudioEngine? engine,
   List<Track>? recentlyPlayed,
+  Stream<void> playerRequests = const Stream.empty(),
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -91,6 +92,7 @@ Future<Dependencies> pumpApp(
       history,
       initial: playback,
     ),
+    playerRequests: playerRequests,
   );
   await tester.pumpWidget(
     RejoyApp(dependencies: dependencies, initialLocation: location),

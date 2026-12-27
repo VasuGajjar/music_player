@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,14 +41,40 @@ class _RejoyAppState extends State<RejoyApp> {
     onResume: widget.dependencies.sync.syncNow,
   );
 
+  /// Listening from the start, before the first song can fail.
+  late final _toast = ToastCubit(
+    announcements: widget.dependencies.playback.failures.map(
+      playbackFailureMessage,
+    ),
+  );
+
+  late final StreamSubscription<void> _playerRequests;
+
   @override
   void initState() {
     super.initState();
     _lifecycle;
+    _toast;
+    _playerRequests = widget.dependencies.playerRequests.listen(
+      (_) => _openPlayer(),
+    );
+  }
+
+  Future<void> _openPlayer() async {
+    // Before the first frame there is no page yet to put it on.
+    await WidgetsBinding.instance.endOfFrame;
+    final playback = widget.dependencies.playback;
+    if (!mounted || playback.current.track == null) return;
+    if (_router.state.uri.path != Routes.player) {
+      unawaited(_router.push(Routes.player));
+    }
+    if (!playback.canPlay) _toast.show(songNotSavedMessage);
   }
 
   @override
   void dispose() {
+    unawaited(_playerRequests.cancel());
+    unawaited(_toast.close());
     _lifecycle.dispose();
     _router.dispose();
     widget.dependencies.dispose();
@@ -69,13 +97,7 @@ class _RejoyAppState extends State<RejoyApp> {
       ],
       child: MultiBlocProvider(
         providers: [
-          // Not lazy: it has to be listening before the first song fails.
-          BlocProvider(
-            lazy: false,
-            create: (_) => ToastCubit(
-              announcements: d.playback.failures.map(playbackFailureMessage),
-            ),
-          ),
+          BlocProvider.value(value: _toast),
           BlocProvider(
             create: (_) => SettingsCubit(d.settings, d.session, d.sync),
           ),

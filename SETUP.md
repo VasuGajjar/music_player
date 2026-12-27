@@ -107,5 +107,14 @@ gh secret set FIREBASE_PROJECT_ID
 gh secret set FIREBASE_API_KEY
 ```
 
-The newest APK for most phones is always at
-`https://github.com/VasuGajjar/music_player/releases/latest/download/rejoy-arm64-v8a.apk`.
+Each release has an APK for each kind of processor, and `rejoy-universal.apk`, which
+is larger but runs on all of them. The newest ones are always at the same address:
+
+- For most phones:
+  `https://github.com/VasuGajjar/music_player/releases/latest/download/rejoy-arm64-v8a.apk`
+- For every phone:
+  `https://github.com/VasuGajjar/music_player/releases/latest/download/rejoy-universal.apk`
+
+The universal one has the same build number as the one for `arm64-v8a`, so those phones
+can switch between the two. Android only lets others switch to an APK with a higher
+number: from `armeabi-v7a` to the universal one, but not back, and not from `x86_64`.

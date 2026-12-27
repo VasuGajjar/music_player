@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_color_utilities/material_color_utilities.dart';
 
 import '../../../domain/models/cover_style.dart';
 
@@ -14,8 +17,22 @@ class CoverPalette {
       provider: picture,
       brightness: Brightness.dark,
     );
-    return CoverPalette._(scheme.primaryContainer, scheme.onPrimaryContainer);
+    return CoverPalette._ofScheme(scheme);
   }
+
+  /// The same from a picture's [pixels], as 0xAARRGGBB. Works without a screen,
+  /// where Flutter may not be able to read a picture.
+  static Future<CoverPalette> fromPixels(Uint32List pixels) async {
+    // What ColorScheme.fromImageProvider does with them.
+    final colours = await QuantizerCelebi().quantize(pixels, 128);
+    final seed = Score.score(colours.colorToCount, desired: 1).first;
+    return CoverPalette._ofScheme(
+      ColorScheme.fromSeed(seedColor: Color(seed), brightness: Brightness.dark),
+    );
+  }
+
+  CoverPalette._ofScheme(ColorScheme scheme)
+    : this._(scheme.primaryContainer, scheme.onPrimaryContainer);
 
   factory CoverPalette.of(CoverStyle style) => switch (style) {
     .lanterns => const CoverPalette._(Color(0xFFF2B441), Color(0xFF1A1208)),

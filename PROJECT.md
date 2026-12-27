@@ -21,6 +21,7 @@ lib/
 │   ├── repositories/         the app's state, and the rules for changing it
 │   └── services/             YouTube Music, Firebase, audio, files, samples
 ├── media_session/            playback as Android shows it: lock screen, headset
+├── launcher_widget/          playback on the home screen, drawn in Kotlin
 └── ui/
     ├── core/                 theme, formatters, widgets shared by features
     ├── shell/                tabs and mini player
@@ -57,6 +58,19 @@ byte. The player and downloads both read through it.
 
 When one of the two stops working, see
 [Contributing](CONTRIBUTING.md#when-the-music-stops).
+
+## The home screen widget
+
+Android draws widgets itself, so this one is in Kotlin, in
+`android/app/src/main/kotlin/com/vasugajjar/music_player/widget/`. `LauncherWidget` in
+Dart tells it what to show and hears what is tapped. Kotlin keeps the last of that in a
+file, so the widget is still right when the app is gone.
+
+- While music plays, its buttons reach the running app.
+- While nothing plays, they start `LauncherWidgetService`, which starts the app
+  without a screen if need be. So nothing in `main()` or `Dependencies.live()` may wait
+  for a screen.
+- What the app goes on with is in `player.json`: `PlaybackState.kept`.
 
 ## Accounts
 

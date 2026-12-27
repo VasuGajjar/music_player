@@ -71,17 +71,32 @@ void main() {
     );
   });
 
-  test('of the player, only shuffle and loop come back', () {
+  test('the player comes back with its song, place and queue', () {
     const player = PlaybackState(
       track: SampleCatalog.lowSun,
-      playing: true,
       position: Duration(seconds: 9),
-      queue: [SampleCatalog.lowSun],
-      shuffle: true,
+      queue: [video, SampleCatalog.lowSun],
+      sourcePlaylistId: 'mix',
       loop: LoopMode.off,
     );
+    expect(playerFromJson(_throughText(playerToJson(player))), player);
+  });
+
+  test('a shuffled player also comes back with the order from before', () {
+    const player = PlaybackState(
+      track: SampleCatalog.lowSun,
+      queue: [SampleCatalog.lowSun, video],
+      shuffle: true,
+      inOrder: [video, SampleCatalog.lowSun],
+    );
+    final restored = playerFromJson(_throughText(playerToJson(player)));
+    expect(restored, player);
+    expect(restored.inOrder, [video, SampleCatalog.lowSun]);
+  });
+
+  test('a player from before songs were kept is empty', () {
     expect(
-      playerFromJson(_throughText(playerToJson(player))),
+      playerFromJson(<String, Object?>{'shuffle': true, 'loop': 'off'}),
       const PlaybackState(shuffle: true, loop: LoopMode.off),
     );
   });
