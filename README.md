@@ -29,8 +29,8 @@ built in. It plays from YouTube Music, and it is free software.
 
 - New releases, moods and playlists to browse
 - Search for songs, artists and playlists
-- Songs, not music videos: they never show up in a search, and sit below the songs
-  in playlists
+- Songs come first. Official music videos have a tab of their own in search, without
+  anybody's uploads, and sit below the songs in playlists
 - Artist pages with top songs, albums, playlists and similar artists. Tap the name
   in the player to open one
 
