@@ -23,7 +23,6 @@ enum AppIcons {
   remove,
   save,
   search,
-  searchField('search_field'),
   shuffle;
 
   const AppIcons([this._file]);

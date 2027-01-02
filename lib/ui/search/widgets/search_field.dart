@@ -25,7 +25,7 @@ class SearchField extends StatelessWidget {
       child: Row(
         spacing: 10,
         children: [
-          AppIcon(AppIcons.searchField, size: 20, color: ink),
+          AppIcon(AppIcons.search, size: 20, color: ink),
           Expanded(
             child: Semantics(
               label: 'Search songs, artists and playlists',
